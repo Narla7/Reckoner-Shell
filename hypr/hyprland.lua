@@ -1,4 +1,3 @@
-
 local mod = "SUPER + "
 local configHome = os.getenv("XDG_CONFIG_HOME") or ((os.getenv("HOME") or "") .. "/.config")
 
@@ -14,63 +13,63 @@ hl.monitor({ output = "eDP-1", mode = "preferred", scale = 1 })
 hl.monitor({ output = "HDMI-A-1", mode = "1920x1080@60", position = "auto", scale = 1 })
 
 hl.config({
-    -- Hyprland 0.57 flipped this quirk to true by default. On older Intel GPUs
-    -- (Haswell/Ivy Bridge) that hides every dmabuf format with an alpha channel,
-    -- which makes transparent layer surfaces (quickshell bar) render black and
-    -- makes EGL clients (kitty) fail with "No EGLConfigs returned".
-    quirks = {
-        skip_non_kms_dmabuf_formats = false,
-    },
-    general = {
-        gaps_in = 5,
-        gaps_out = 10,
-        border_size = 2,
-        layout = "dwindle",
-        col = {
-            -- thin blue outline around the focused window
-            active_border = { colors = { "rgb(78824b)", "rgb(3c4125)" }, angle = 35 },
-            inactive_border = { colors = { "rgb(43492a)", "rgb(222222)" }, angle = 35 },
-        },
-    },
-    decoration = {
-        rounding = 0,
-        active_opacity = 1.0,
-        inactive_opacity = 0.96,
-        dim_strength = 0.12,
-        blur = {
-            enabled = true,
-            size = 6,
-            passes = 2,
-            ignore_opacity = false,
-        },
-        shadow = {
-            enabled = false,
-        },
-    },
-    animations = {
-        enabled = true,
-    },
-    input = {
-        kb_layout = "us",
-        follow_mouse = 1,
-        sensitivity = 0,
-        touchpad = {
-            natural_scroll = true,
-            tap_to_click = true,
-        },
-    },
-    misc = {
-        disable_hyprland_logo = true,
-        focus_on_activate = true,
-    },
-    xwayland = {
-        force_zero_scaling = true,
-    },
-    dwindle = {
-        preserve_split = true,
-        -- New tiled windows open on the right by default.
-        force_split = 2,
-    },
+	-- Hyprland 0.57 flipped this quirk to true by default. On older Intel GPUs
+	-- (Haswell/Ivy Bridge) that hides every dmabuf format with an alpha channel,
+	-- which makes transparent layer surfaces (quickshell bar) render black and
+	-- makes EGL clients (kitty) fail with "No EGLConfigs returned".
+	quirks = {
+		skip_non_kms_dmabuf_formats = false,
+	},
+	general = {
+		gaps_in = 5,
+		gaps_out = 10,
+		border_size = 2,
+		layout = "dwindle",
+		col = {
+			-- thin blue outline around the focused window
+			active_border = { colors = { "rgb(78824b)", "rgb(3c4125)" }, angle = 35 },
+			inactive_border = { colors = { "rgb(43492a)", "rgb(222222)" }, angle = 35 },
+		},
+	},
+	decoration = {
+		rounding = 0,
+		active_opacity = 1.0,
+		inactive_opacity = 0.96,
+		dim_strength = 0.12,
+		blur = {
+			enabled = true,
+			size = 6,
+			passes = 2,
+			ignore_opacity = false,
+		},
+		shadow = {
+			enabled = false,
+		},
+	},
+	animations = {
+		enabled = true,
+	},
+	input = {
+		kb_layout = "us",
+		follow_mouse = 1,
+		sensitivity = 0,
+		touchpad = {
+			natural_scroll = true,
+			tap_to_click = true,
+		},
+	},
+	misc = {
+		disable_hyprland_logo = true,
+		focus_on_activate = true,
+	},
+	xwayland = {
+		force_zero_scaling = true,
+	},
+	dwindle = {
+		preserve_split = true,
+		-- New tiled windows open on the right by default.
+		force_split = 2,
+	},
 })
 
 -- Workspace slide curve.
@@ -111,11 +110,11 @@ hl.workspace_rule({ workspace = "5", persistent = true })
 hl.workspace_rule({ workspace = "special:scratch", persistent = true })
 
 -- ──────────────────────────────────────────────────────────── window rules
--- Ignore app maximize 
+-- Ignore app maximize
 hl.window_rule({
-    name = "suppress-maximize-events",
-    match = { class = ".*" },
-    suppress_event = "maximize",
+	name = "suppress-maximize-events",
+	match = { class = ".*" },
+	suppress_event = "maximize",
 })
 
 hl.window_rule({ match = { class = "^(nm-connection-editor)$" }, float = true })
@@ -165,32 +164,40 @@ hl.bind(mod .. "CTRL + S", hl.dsp.window.move({ workspace = "special:scratch", f
 
 -- workspaces 1-5: switch + move window
 for i = 1, 5 do
-    hl.bind(mod .. tostring(i), hl.dsp.focus({ workspace = tostring(i) }))
-    hl.bind(mod .. "SHIFT + " .. tostring(i), hl.dsp.window.move({ workspace = tostring(i) }))
+	hl.bind(mod .. tostring(i), hl.dsp.focus({ workspace = tostring(i) }))
+	hl.bind(mod .. "SHIFT + " .. tostring(i), hl.dsp.window.move({ workspace = tostring(i) }))
 end
 
--- arrowkey focus 
-hl.bind(mod .. "left", hl.dsp.focus({ direction = "l" }))
-hl.bind(mod .. "down", hl.dsp.focus({ direction = "d" }))
-hl.bind(mod .. "up", hl.dsp.focus({ direction = "u" }))
-hl.bind(mod .. "right", hl.dsp.focus({ direction = "r" }))
+-- vim motions: H/J/K/L focus, SHIFT + H/J/K/L move
+hl.bind(mod .. "H", hl.dsp.focus({ direction = "l" }))
+hl.bind(mod .. "J", hl.dsp.focus({ direction = "d" }))
+hl.bind(mod .. "K", hl.dsp.focus({ direction = "u" }))
+hl.bind(mod .. "L", hl.dsp.focus({ direction = "r" }))
 
 -- Move + raise the focused window; windowsMove animates the transition.
 local function moveFocused(direction)
-    hl.dispatch(hl.dsp.window.move({ direction = direction }))
-    hl.dispatch(hl.dsp.window.bring_to_top())
+	hl.dispatch(hl.dsp.window.move({ direction = direction }))
+	hl.dispatch(hl.dsp.window.bring_to_top())
 end
 
-hl.bind(mod .. "SHIFT + left", function() moveFocused("l") end)
-hl.bind(mod .. "SHIFT + down", function() moveFocused("d") end)
-hl.bind(mod .. "SHIFT + up", function() moveFocused("u") end)
-hl.bind(mod .. "SHIFT + right", function() moveFocused("r") end)
+hl.bind(mod .. "SHIFT + H", function()
+	moveFocused("l")
+end)
+hl.bind(mod .. "SHIFT + J", function()
+	moveFocused("d")
+end)
+hl.bind(mod .. "SHIFT + K", function()
+	moveFocused("u")
+end)
+hl.bind(mod .. "SHIFT + L", function()
+	moveFocused("r")
+end)
 
 -- mouse
 hl.bind(mod .. "mouse:272", hl.dsp.window.drag(), { mouse = true })
 hl.bind(mod .. "mouse:273", hl.dsp.window.resize(), { mouse = true })
 
--- media keys 
+-- media keys
 hl.bind("XF86AudioPlay", hl.dsp.exec_cmd("playerctl play-pause"), { locked = true })
 hl.bind("XF86AudioNext", hl.dsp.exec_cmd("playerctl next"), { locked = true })
 hl.bind("XF86AudioPrev", hl.dsp.exec_cmd("playerctl previous"), { locked = true })
@@ -200,28 +207,32 @@ hl.bind("XF86AudioMute", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ to
 
 -- Caps Lock: let the key behave normally, but nudge the bar so its indicator
 -- updates instantly instead of on the next fallback poll.
-hl.bind("Caps_Lock", function() hl.exec_cmd("qs ipc call bar caps") end, { non_consuming = true })
+hl.bind("Caps_Lock", function()
+	hl.exec_cmd("qs ipc call bar caps")
+end, { non_consuming = true })
 
 -- screenshot / brightness
-hl.bind("PRINT", hl.dsp.exec_cmd("bash \"" .. configHome .. "/hypr/toggle-screenshot.sh\""))
+hl.bind("PRINT", hl.dsp.exec_cmd('bash "' .. configHome .. '/hypr/toggle-screenshot.sh"'))
 hl.bind(mod .. "period", hl.dsp.exec_cmd("qs ipc call notifications dismissAll"))
 hl.bind("XF86MonBrightnessUp", hl.dsp.exec_cmd("brightnessctl set +5%"), { locked = true })
 hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("brightnessctl set 5%-"), { locked = true })
 
 -- ──────────────────────────────────────────────────────────── autostart
 hl.on("hyprland.start", function()
-    -- Make the session env visible to the systemd user manager and D-Bus, so
-    -- portals, screen sharing and file pickers work. 
-    hl.exec_cmd("dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP XDG_SESSION_TYPE HYPRLAND_INSTANCE_SIGNATURE")
-    -- clipboard history: systemd user unit (~/.config/systemd/user/cliphist.service),
-    -- enabled + Restart=always, so it survives boots and crashes on its own
-    hl.exec_cmd("systemctl --user enable --now cliphist.service")
-    hl.exec_cmd("quickshell")
+	-- Make the session env visible to the systemd user manager and D-Bus, so
+	-- portals, screen sharing and file pickers work.
+	hl.exec_cmd(
+		"dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP XDG_SESSION_TYPE HYPRLAND_INSTANCE_SIGNATURE"
+	)
+	-- clipboard history: systemd user unit (~/.config/systemd/user/cliphist.service),
+	-- enabled + Restart=always, so it survives boots and crashes on its own
+	hl.exec_cmd("systemctl --user enable --now cliphist.service")
+	hl.exec_cmd("quickshell")
 end)
 
 -- flowstate focus timer: side panel (started/paused/stopped from the panel or
 -- the bar widget; the session itself runs headless via flowstate.sh)
-hl.bind(mod .. "L", hl.dsp.exec_cmd("qs ipc call bar flowstate"))
+hl.bind(mod .. "T", hl.dsp.exec_cmd("qs ipc call bar flowstate"))
 
 -- system monitor: circular usage gauges for cpu/ram/disk/temp
 hl.bind(mod .. "R", hl.dsp.exec_cmd("qs ipc call bar sysmon"))

@@ -179,3 +179,12 @@ panel that only changes the image source.
 - Only png/jpg/jpeg are listed. WebP would need `qt6-imageformats` in the
   runtime manifest; it is installed on the dev host but not declared, so it is
   deliberately not advertised yet.
+
+## D15 — Vim-motion focus/move keys; flowstate moves to `mod+T`
+
+Date: 2026-12-10
+Status: verified
+
+Arrow-key focus/move was replaced with vim motions: `mod+H/J/K/L` focus and
+`mod+SHIFT+H/J/K/L` move. `mod+L` was previously flowstate, so flowstate moved to
+`mod+T` (the first free letter). `mod+F` was not usable — it is fullscreen.
