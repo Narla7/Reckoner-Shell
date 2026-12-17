@@ -36,6 +36,9 @@ PanelWindow {
     // caps lock state, read from the main keyboard via hyprctl
     property bool capsLock: false
 
+    // battery charging state, read from /sys/class/power_supply/BAT*
+    property bool batteryCharging: false
+
     // flowstate focus timer, written by ~/.config/hypr/flowstate.sh
     property string flowPhase: "idle"
     property int flowSeconds: 0
@@ -130,6 +133,7 @@ PanelWindow {
     Component.onCompleted: {
         refreshWifi();
         capsProbe.running = true;
+        batteryProbe.running = true;
         volProbe.running = true;
         ramProbe.running = true;
         pickMediaPlayer();
@@ -182,6 +186,23 @@ PanelWindow {
         running: true
         repeat: true
         onTriggered: capsProbe.running = true
+    }
+
+    // ---------------------------------------------------------------- battery
+    // Only reports whether a battery is charging; no upower dependency.
+    Process {
+        id: batteryProbe
+        command: ["sh", "-c", "grep -m1 -x Charging /sys/class/power_supply/BAT*/status 2>/dev/null"]
+        stdout: StdioCollector {
+            onStreamFinished: bar.batteryCharging = text.trim() === "Charging"
+        }
+    }
+
+    Timer {
+        interval: 5000
+        running: true
+        repeat: true
+        onTriggered: batteryProbe.running = true
     }
 
     Timer {
@@ -508,6 +529,45 @@ PanelWindow {
             anchors.rightMargin: 8
             anchors.verticalCenter: parent.verticalCenter
             spacing: 12
+
+            // battery charging indicator: fixed width so the bar does not jump
+            Item {
+                width: 16
+                height: 19
+
+                Canvas {
+                    id: batteryIcon
+                    width: 16
+                    height: 14
+                    anchors.centerIn: parent
+                    visible: bar.batteryCharging
+
+                    property color tint: bar.pal.accent
+
+                    onTintChanged: requestPaint()
+
+                    onPaint: {
+                        var ctx = getContext("2d");
+                        ctx.reset();
+                        ctx.strokeStyle = tint;
+                        ctx.fillStyle = tint;
+                        ctx.lineWidth = 1.2;
+                        // battery shell + terminal
+                        ctx.strokeRect(1.5, 2.5, 10, 8);
+                        ctx.fillRect(12.5, 5, 1.5, 3);
+                        // lightning bolt inside the shell
+                        ctx.beginPath();
+                        ctx.moveTo(8.2, 3.4);
+                        ctx.lineTo(4.4, 7.6);
+                        ctx.lineTo(7.0, 7.6);
+                        ctx.lineTo(5.8, 10.6);
+                        ctx.lineTo(9.8, 6.2);
+                        ctx.lineTo(7.2, 6.2);
+                        ctx.closePath();
+                        ctx.fill();
+                    }
+                }
+            }
 
             // caps lock indicator: fixed width so the bar does not jump
             Item {
