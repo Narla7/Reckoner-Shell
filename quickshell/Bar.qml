@@ -36,7 +36,8 @@ PanelWindow {
     // caps lock state, read from the main keyboard via hyprctl
     property bool capsLock: false
 
-    // battery charging state, read from /sys/class/power_supply/BAT*
+    // battery state, read from /sys/class/power_supply/BAT* (laptops only)
+    property bool batteryPresent: false
     property bool batteryCharging: false
 
     // flowstate focus timer, written by ~/.config/hypr/flowstate.sh
@@ -189,12 +190,18 @@ PanelWindow {
     }
 
     // ---------------------------------------------------------------- battery
-    // Only reports whether a battery is charging; no upower dependency.
+    // Reports presence and charging state; no upower dependency. On desktops
+    // the BAT* glob matches nothing, so both flags stay false and the widget
+    // is not laid out at all.
     Process {
         id: batteryProbe
-        command: ["sh", "-c", "grep -m1 -x Charging /sys/class/power_supply/BAT*/status 2>/dev/null"]
+        command: ["sh", "-c", "for d in /sys/class/power_supply/BAT*; do [ -r \"$d/status\" ] || continue; echo present; grep -qx Charging \"$d/status\" && echo charging; done; true"]
         stdout: StdioCollector {
-            onStreamFinished: bar.batteryCharging = text.trim() === "Charging"
+            onStreamFinished: {
+                var t = text.trim().split(/\s+/);
+                bar.batteryPresent = t.indexOf("present") >= 0;
+                bar.batteryCharging = t.indexOf("charging") >= 0;
+            }
         }
     }
 
@@ -530,9 +537,11 @@ PanelWindow {
             anchors.verticalCenter: parent.verticalCenter
             spacing: 12
 
-            // battery charging indicator: fixed width so the bar does not jump
+            // battery charging indicator: laptops only; fixed width on laptops
+            // so the bar does not jump
             Item {
-                width: 16
+                visible: bar.batteryPresent
+                width: bar.batteryPresent ? 16 : 0
                 height: 19
 
                 Canvas {
