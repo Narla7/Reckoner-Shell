@@ -6,8 +6,6 @@ A complete desktop shell built with Quickshell, made for Hyprland.
 
 **Website:** <https://reckonershell.pages.dev>
 
-Here is the youtube Video link: https://youtu.be/LRPfbdlwcIs?si=jAXinFnIYocbr1lF
-
 ## Screenshots
 
 ![Reckoner desktop with the media panel open beside the rockman wallpaper](https://reckonershell.pages.dev/assets/screens/media.webp)
