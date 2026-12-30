@@ -1,0 +1,35 @@
+/* Reckoner — gruvbox-dark surfaces, olive accent, square corners, mono text.
+   Colors also live in color.ini; these overrides cover Spotify's new UI vars. */
+:root {
+  --background-base: #282828;
+  --background-highlight: #3c3836;
+  --background-press: #1d2021;
+  --background-elevated-base: #1d2021;
+  --background-elevated-highlight: #3c3836;
+  --background-elevated-press: #504945;
+  --background-tinted-base: #3c3836;
+  --background-tinted-highlight: #504945;
+  --text-base: #ebdbb2;
+  --text-subdued: #a89984;
+  --text-bright-accent: #78824b;
+  --essential-bright-accent: #78824b;
+  --essential-subdued: #504945;
+  --essential-base: #ebdbb2;
+  --decorative-base: #3c3836;
+  --decorative-subdued: #504945;
+}
+
+* {
+  font-family: "JetBrains Mono", monospace !important;
+  border-radius: 0 !important;
+}
+
+/* Spotify sets the seek fill per-component, so override its variable. */
+.e-101111-progress-bar,
+.e-101111-progress-bar__indicator {
+  --progress-bar-color: var(--spice-button, #78824b) !important;
+}
+
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-thumb { background: #504945; }
+::-webkit-scrollbar-thumb:hover { background: #78824b; }

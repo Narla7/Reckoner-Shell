@@ -1,5 +1,6 @@
 local mod = "SUPER + "
 local configHome = os.getenv("XDG_CONFIG_HOME") or ((os.getenv("HOME") or "") .. "/.config")
+local dataHome = os.getenv("XDG_DATA_HOME") or ((os.getenv("HOME") or "") .. "/.local/share")
 
 hl.env("ELECTRON_OZONE_PLATFORM_HINT", "auto")
 hl.env("QT_QPA_PLATFORM", "wayland;xcb")
@@ -8,6 +9,20 @@ hl.env("XDG_CURRENT_DESKTOP", "Hyprland")
 hl.env("XDG_SESSION_TYPE", "wayland")
 hl.env("XCURSOR_SIZE", "24")
 hl.env("HYPRCURSOR_SIZE", "24")
+
+-- hypr-dynamic-cursors: tilt is the air-drag effect; shake-to-find is on by
+-- default. install.sh compiles the pinned upstream commit into dataHome.
+hl.plugin.load(dataHome .. "/reckoner/plugins/dynamic-cursors.so")
+if hl.plugin.dynamic_cursors then
+	hl.config({
+		plugin = {
+			dynamic_cursors = {
+				mode = "tilt",
+				shake = { enabled = true },
+			},
+		},
+	})
+end
 
 hl.monitor({ output = "eDP-1", mode = "preferred", scale = 1 })
 hl.monitor({ output = "HDMI-A-1", mode = "1920x1080@60", position = "auto", scale = 1 })

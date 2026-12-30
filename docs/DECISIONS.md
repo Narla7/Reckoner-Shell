@@ -188,3 +188,30 @@ Status: verified
 Arrow-key focus/move was replaced with vim motions: `mod+H/J/K/L` focus and
 `mod+SHIFT+H/J/K/L` move. `mod+L` was previously flowstate, so flowstate moved to
 `mod+T` (the first free letter). `mod+F` was not usable — it is fullscreen.
+
+## D16 — `hypr-dynamic-cursors` built by `install.sh`, not `hyprpm`
+
+Date: 2026-12-30
+Status: verified
+
+The request was the plugin's "air" effect (`mode = "tilt"`) with shake-to-find;
+both are upstream defaults, so `hypr/hyprland.lua` loads the plugin and
+explicitly sets `mode = "tilt"` and `shake.enabled = true` behind
+`if hl.plugin.dynamic_cursors`.
+
+`install.sh` clones https://github.com/VirtCode/hypr-dynamic-cursors, reads the
+matching plugin commit for the installed Hyprland commit from upstream
+`hyprpm.toml` (the same pins `hyprpm` uses), builds with `make` against the
+headers shipped by the official `hyprland` package, and installs
+`${XDG_DATA_HOME:-~/.local/share}/reckoner/plugins/dynamic-cursors.so`;
+`hl.plugin.load()` loads that absolute path. `gcc`, `make`, `pkgconf` and `git`
+are in `packages/runtime.packages` for the build (the plugin is MIT-licensed,
+not vendored; only the pinned commit is fetched).
+
+Why not `hyprpm add`: it queries the running Hyprland session for the version,
+so it cannot run inside the `making.sh` chroot where no compositor is running.
+Its `updateHeaders` also overwrites `/usr/share/pkgconfig/hyprland.pc` with a
+path inside `/var/cache/hyprpm`. Direct building works in both the chroot and a
+live session. The live host was first tested with the official `hyprpm` flow,
+then switched to this path and the temporary `hyprpm` package/cache removed and
+`hyprland`'s packaged `hyprland.pc` restored.

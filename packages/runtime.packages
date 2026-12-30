@@ -42,3 +42,10 @@ fish
 
 # QtMultimedia is required by TypingFeedback.qml and Launcher.qml
 qt6-multimedia
+
+# hypr-dynamic-cursors is built from source by install.sh against hyprland's
+# headers; see docs/DECISIONS.md D16.
+gcc
+make
+pkgconf
+git

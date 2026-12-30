@@ -135,6 +135,7 @@ cliphist
 curl
 fastfetch
 fish
+gcc
 git
 grim
 hyprland
@@ -142,10 +143,12 @@ hyprshot
 kitty
 libnotify
 ly
+make
 networkmanager
 noctalia
 pipewire
 pipewire-audio
+pkgconf
 playerctl
 qt6-multimedia
 quickshell

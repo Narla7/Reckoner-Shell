@@ -130,6 +130,41 @@ if [ -n "$hlver" ] && [ "$(printf '%s\n%s\n' "$hlver" 0.56 | sort -V | head -1)"
     warn "hyprland $hlver is older than 0.56 — hyprland.lua needs >= 0.56"
 fi
 
+# ─────────────────────────────────────────────── hypr-dynamic-cursors
+# Build from upstream at the commit pinned for the installed Hyprland version
+# (upstream hyprpm.toml), using the headers shipped by the hyprland package.
+# hyprpm add needs a live Hyprland session, so it cannot run in the installer
+# chroot; see docs/DECISIONS.md D16.
+step "hypr-dynamic-cursors plugin"
+plugin_so="${XDG_DATA_HOME:-$HOME/.local/share}/reckoner/plugins/dynamic-cursors.so"
+if [ "$DRY" -eq 1 ]; then
+    say "  ${DIM}(dry-run)${RST} build pinned hypr-dynamic-cursors -> $plugin_so"
+else
+    for c in Hyprland gcc g++ make pkg-config git; do
+        command -v "$c" >/dev/null 2>&1 || die "missing '$c' needed to build hypr-dynamic-cursors"
+    done
+    hl_commit="$(Hyprland --version-json 2>/dev/null |
+        sed -n 's/.*"commit"[[:space:]]*:[[:space:]]*"\([0-9a-f]\{40\}\)".*/\1/p' | head -n1)"
+    [ -n "$hl_commit" ] || die "could not read Hyprland commit from 'Hyprland --version-json'"
+    plugin_src="$(mktemp -d)"
+    trap 'rm -rf "$plugin_src"' EXIT
+    say "building dynamic-cursors for Hyprland $hl_commit"
+    git clone -q --depth 1 https://github.com/VirtCode/hypr-dynamic-cursors.git "$plugin_src"
+    pin="$(grep -F "\"$hl_commit\"" "$plugin_src/hyprpm.toml" |
+        sed -n 's/.*",[[:space:]]*"\([0-9a-f]\{40\}\)".*/\1/p' | head -n1)"
+    if [ -n "$pin" ]; then
+        git -C "$plugin_src" fetch -q --depth 1 origin "$pin"
+        git -C "$plugin_src" checkout -q "$pin"
+        say "plugin commit: $pin"
+    else
+        warn "no dynamic-cursors commit pin for Hyprland $hl_commit — building main"
+    fi
+    make -C "$plugin_src" all >/dev/null
+    # Replace atomically so a live loaded copy keeps its old inode.
+    run install -D -m 755 "$plugin_src/out/dynamic-cursors.so" "$plugin_so.new"
+    run mv -f "$plugin_so.new" "$plugin_so"
+fi
+
 # ───────────────────────────────────────────────────────────────── backup
 backup="${XDG_STATE_HOME:-$HOME/.local/state}/rice-backup/$(date +%Y%m%d-%H%M%S)"
 backed_up=0
