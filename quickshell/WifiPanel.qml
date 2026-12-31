@@ -472,7 +472,7 @@ SidePanelWindow {
             height: visible ? passColumn.implicitHeight + 12 : 0
             color: wifiPanel.pal.row
             border.width: 1
-            border.color: wifiPanel.errorText !== "" ? "#f7768e" : wifiPanel.pal.border
+            border.color: wifiPanel.errorText !== "" ? wifiPanel.pal.error : wifiPanel.pal.border
 
             ColumnLayout {
                 id: passColumn
@@ -558,7 +558,7 @@ SidePanelWindow {
                     Layout.fillWidth: true
                     visible: wifiPanel.errorText !== ""
                     text: wifiPanel.errorText
-                    color: "#f7768e"
+                    color: wifiPanel.pal.error
                     font.family: wifiPanel.pal.font
                     font.pixelSize: 9
                     elide: Text.ElideRight
@@ -639,7 +639,7 @@ SidePanelWindow {
                     Text {
                         visible: !!wifiPanel.saved[wifiPanel.activeSsid]
                         text: "forget"
-                        color: forgetMouse.containsMouse ? "#f7768e" : wifiPanel.pal.muted
+                        color: forgetMouse.containsMouse ? wifiPanel.pal.error : wifiPanel.pal.muted
                         font.family: wifiPanel.pal.font
                         font.pixelSize: 9
 

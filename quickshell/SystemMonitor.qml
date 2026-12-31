@@ -59,7 +59,7 @@ SidePanelWindow {
         property real shown: 0
         property string icon: ""
         property string readout: ""
-        readonly property Gruvbox pal: sysmon.pal
+        readonly property Theme pal: sysmon.pal
         readonly property bool hot: value >= 90
 
         Behavior on shown {
@@ -72,6 +72,18 @@ SidePanelWindow {
 
         width: 96
         height: 110
+
+        // repaint when the active theme changes
+        Connections {
+            target: gauge.pal
+            function onAccentChanged() { ring.requestPaint(); }
+            function onBorderChanged() { ring.requestPaint(); }
+            function onFgChanged() { iconCanvas.requestPaint(); }
+            function onHotChanged() {
+                ring.requestPaint();
+                iconCanvas.requestPaint();
+            }
+        }
 
         Item {
             id: ringArea
@@ -97,7 +109,7 @@ SidePanelWindow {
                     ctx.stroke();
                     // usage arc, starting at 12 o'clock
                     if (gauge.shown > 0) {
-                        ctx.strokeStyle = gauge.hot ? "#fb4934" : gauge.pal.accent;
+                        ctx.strokeStyle = gauge.hot ? gauge.pal.hot : gauge.pal.accent;
                         ctx.beginPath();
                         ctx.arc(cx, cy, r, -Math.PI / 2,
                                 -Math.PI / 2 + gauge.shown * 2 * Math.PI / 100);
@@ -119,7 +131,7 @@ SidePanelWindow {
                 onPaint: {
                     var ctx = getContext("2d");
                     ctx.reset();
-                    ctx.strokeStyle = gauge.hot ? "#fb4934" : gauge.pal.fg;
+                    ctx.strokeStyle = gauge.hot ? gauge.pal.hot : gauge.pal.fg;
                     ctx.fillStyle = ctx.strokeStyle;
                     ctx.lineWidth = 1.8;
                     ctx.lineCap = "round";

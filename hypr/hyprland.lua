@@ -2,6 +2,19 @@ local mod = "SUPER + "
 local configHome = os.getenv("XDG_CONFIG_HOME") or ((os.getenv("HOME") or "") .. "/.config")
 local dataHome = os.getenv("XDG_DATA_HOME") or ((os.getenv("HOME") or "") .. "/.local/share")
 
+-- Border colors rendered from the active theme by hypr/theme.sh; the fallback
+-- keeps the original gruvbox/miasma pair when theme.lua is missing.
+local theme = {
+	active_border = { "rgb(78824b)", "rgb(3c4125)" },
+	inactive_border = { "rgb(43492a)", "rgb(222222)" },
+}
+if type(dofile) == "function" then
+	local ok, t = pcall(dofile, configHome .. "/hypr/theme.lua")
+	if ok and type(t) == "table" and type(t.active_border) == "table" and type(t.inactive_border) == "table" then
+		theme = t
+	end
+end
+
 hl.env("ELECTRON_OZONE_PLATFORM_HINT", "auto")
 hl.env("QT_QPA_PLATFORM", "wayland;xcb")
 hl.env("QT_QPA_PLATFORMTHEME", "kde")
@@ -41,9 +54,9 @@ hl.config({
 		border_size = 2,
 		layout = "dwindle",
 		col = {
-			-- thin blue outline around the focused window
-			active_border = { colors = { "rgb(78824b)", "rgb(3c4125)" }, angle = 35 },
-			inactive_border = { colors = { "rgb(43492a)", "rgb(222222)" }, angle = 35 },
+			-- thin accent outline around the focused window (from theme.lua)
+			active_border = { colors = theme.active_border, angle = 35 },
+			inactive_border = { colors = theme.inactive_border, angle = 35 },
 		},
 	},
 	decoration = {
@@ -157,6 +170,8 @@ hl.bind(mod .. "W", hl.dsp.exec_cmd("qs ipc call bar wifi"))
 hl.bind(mod .. "A", hl.dsp.exec_cmd("qs ipc call bar audio"))
 -- wallpaper switcher sidebar
 hl.bind(mod .. "SHIFT + W", hl.dsp.exec_cmd("qs ipc call bar wallpaper"))
+-- theme switcher sidebar
+hl.bind(mod .. "G", hl.dsp.exec_cmd("qs ipc call bar theme"))
 
 -- window management
 -- close() asks the app to close just the focused window (graceful, like

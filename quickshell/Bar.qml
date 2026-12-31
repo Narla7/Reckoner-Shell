@@ -74,7 +74,7 @@ PanelWindow {
         function onPlaybackStateChanged() { bar.pickMediaPlayer() }
     }
 
-    readonly property Gruvbox pal: Gruvbox {}
+    readonly property Theme pal: Theme {}
 
     anchors {
         top: true
@@ -425,7 +425,7 @@ PanelWindow {
                         Text {
                             anchors.centerIn: parent
                             text: wsPill.modelData
-                            color: wsPill.focused ? "#b0a187" : bar.pal.muted
+                            color: wsPill.focused ? bar.pal.bright : bar.pal.muted
                             font.family: bar.pal.font
                             font.pixelSize: 11
                             font.bold: wsPill.focused
@@ -613,7 +613,7 @@ PanelWindow {
                         text: "⌖"
                         color: bar.flowPhase === "idle" ? bar.pal.muted
                             : bar.flowPhase === "focus" ? bar.pal.muted
-                            : "#f7768e"
+                            : bar.pal.error
                         font.family: bar.pal.font
                         font.pixelSize: 12
                         font.bold: bar.flowPhase !== "idle"
@@ -626,7 +626,7 @@ PanelWindow {
                               + ("0" + (Math.max(0, bar.flowSeconds) % 60)).slice(-2)
                         color: bar.flowPaused ? bar.pal.muted
                             : bar.flowPhase === "focus" ? bar.pal.muted
-                            : "#f7768e"
+                            : bar.pal.error
                         font.family: bar.pal.font
                         font.pixelSize: 11
                     }
@@ -737,7 +737,7 @@ PanelWindow {
                     anchors.top: bellIcon.top
                     width: 5
                     height: 5
-                    color: "#f7768e"
+                    color: bar.pal.error
                 }
 
                 MouseArea {

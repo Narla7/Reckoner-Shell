@@ -22,8 +22,9 @@ A complete desktop shell built with Quickshell, made for Hyprland.
 ## Included
 
 - **Hyprland** — Lua config, Dwindle tiling, keybinds, window rules, media keys
-- **Quickshell** — gruvbox bar, right-edge panels (launcher, system menu, clipboard, calendar, wifi, audio, notifications, media, wallpaper switcher), wallpaper
-- **Kitty** — Gruvbox Material theme, 25% transparency, transparent TUI backgrounds
+- **Quickshell** — gruvbox bar, right-edge panels (launcher, system menu, clipboard, calendar, wifi, audio, notifications, media, wallpaper switcher, theme switcher), wallpaper
+- **Themes** — gruvbox (default) and Catppuccin Mocha; switch with `SUPER + G` or `~/.config/hypr/theme.sh <name>` (palettes in `hypr/themes/`)
+- **Kitty** — Reckoner Default theme, 25% transparency, transparent TUI backgrounds
 - **btop** — Gruvbox config for terminal resource monitoring
 - **fastfetch** — mascot ASCII logo (custom half-block render) and system info
 - **Starship** — gruvbox prompt (works in any shell; fish setup below)
@@ -31,7 +32,7 @@ A complete desktop shell built with Quickshell, made for Hyprland.
 ## Layout
 
 ```text
-hypr/       Hyprland config and helper scripts
+hypr/       Hyprland config, helper scripts, theme.sh and themes/
 quickshell/ Bar, right-edge panels, launcher, and theme
 kitty/      Kitty config and theme
 starship/   Starship prompt config
@@ -77,6 +78,7 @@ or zsh / bash: `eval "$(starship init zsh)"` / `eval "$(starship init bash)"`.
 - `SUPER + E` — emoji picker
 - `SUPER + C` — clipboard history
 - `SUPER + M` — calendar, `SUPER + N` — notifications, `SUPER + W` — wifi, `SUPER + A` — audio
+- `SUPER + G` — theme switcher
 - `SUPER + 1..5` — switch workspace
 - `SUPER + SHIFT + 1..5` — move window to workspace
 - `PRINT` — toggle screenshot region selector

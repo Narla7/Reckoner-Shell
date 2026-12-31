@@ -17,7 +17,8 @@ SidePanelWindow {
         { label: "logout", cmd: ["hyprctl", "eval", "hl.dispatch(hl.dsp.exit())"] },
         { label: "reboot", cmd: ["systemctl", "reboot"] },
         { label: "power off", cmd: ["systemctl", "poweroff"] },
-        { label: "suspend", cmd: ["systemctl", "suspend"] }
+        { label: "suspend", cmd: ["systemctl", "suspend"] },
+        { label: "theme", cmd: ["qs", "ipc", "call", "bar", "theme"] }
     ]
 
     property int selected: 0

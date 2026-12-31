@@ -42,19 +42,14 @@ FONT_SIZE="${FONT_SIZE:-16}"
 SOUND="${SOUND:-1}"
 NOTIFY="${NOTIFY:-1}"
 
-# palette — muted, readable on dark terminals
-RGB_FOCUS="138;138;126"   # #8a8a7e miasma muted grey (focus)
-RGB_BREAK="247;118;142"   # #f7768e red   (break)
-RGB_DONE="215;196;131"    # #d7c483 miasma cursor gold (done)
-RGB_DIM="138;138;126"     # #8a8a7e miasma muted (paused / hollow dots)
-
+# palette — ANSI indexes so the clock follows the active kitty theme
 ESC=$'\e'
 RESET="${ESC}[0m"
 BOLD="${ESC}[1m"
-C_FOCUS="${ESC}[38;2;${RGB_FOCUS}m"
-C_BREAK="${ESC}[38;2;${RGB_BREAK}m"
-C_DONE="${ESC}[38;2;${RGB_DONE}m"
-C_DIM="${ESC}[38;2;${RGB_DIM}m"
+C_FOCUS="${ESC}[38;5;8m"   # muted
+C_BREAK="${ESC}[38;5;9m"   # bright red (break)
+C_DONE="${ESC}[38;5;11m"   # bright yellow / gold (done)
+C_DIM="${ESC}[38;5;8m"     # muted (paused / hollow dots)
 
 SND_BREAK="/usr/share/sounds/freedesktop/stereo/bell.oga"
 SND_WORK="/usr/share/sounds/freedesktop/stereo/complete.oga"

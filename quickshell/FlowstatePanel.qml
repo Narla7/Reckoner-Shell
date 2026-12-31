@@ -196,7 +196,7 @@ SidePanelWindow {
                     anchors.centerIn: parent
                     text: flowPanel.fmt(flowPanel.seconds)
                     color: flowPanel.paused ? flowPanel.pal.muted
-                        : flowPanel.phase === "break" ? "#f7768e" : flowPanel.pal.accent
+                        : flowPanel.phase === "break" ? flowPanel.pal.error : flowPanel.pal.accent
                     font.family: flowPanel.pal.font
                     font.pixelSize: 48
                     font.bold: true
@@ -233,7 +233,7 @@ SidePanelWindow {
                     : flowPanel.phase === "break" ? "☾ break"
                     : "⌖ focus"
                 color: flowPanel.paused ? flowPanel.pal.muted
-                    : flowPanel.phase === "break" ? "#f7768e" : flowPanel.pal.muted
+                    : flowPanel.phase === "break" ? flowPanel.pal.error : flowPanel.pal.muted
                 font.family: flowPanel.pal.font
                 font.pixelSize: 11
                 font.bold: true

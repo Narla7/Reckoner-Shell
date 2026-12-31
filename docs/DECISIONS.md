@@ -215,3 +215,69 @@ path inside `/var/cache/hyprpm`. Direct building works in both the chroot and a
 live session. The live host was first tested with the official `hyprpm` flow,
 then switched to this path and the temporary `hyprpm` package/cache removed and
 `hyprland`'s packaged `hyprland.pc` restored.
+
+## D17 — Reckoner DAW is a standalone Rust + GPUI app (now `~/Projects/daw`)
+
+Date: 2026-12-30
+Status: demo built; live audio/edit pass partial; moved out of `rice` at user request
+
+The DAW started under `daw/` and was moved to `~/Projects/daw` on 2026-12-30; it is
+no longer part of this repo (this entry stays as the ledger). The paths below refer
+to the project's current home. It is a native binary
+(`~/Projects/daw/`, `gpui = "=0.3.0"`, `gpui_platform` Wayland+X11,
+`cpal 0.18.2` with native PipeWire fallback ALSA, `crossbeam-queue`, `serde`). It is
+not a Quickshell panel: a timeline does not fit the 380px right-edge column and
+sample-level capture/DSP belongs in Rust, not QML. Palette and chrome copy
+`quickshell/Gruvbox.qml` and `SidePanelWindow.qml`; no QML, Hyprland or package
+manifest changes were made.
+
+Audio engine: UI compiles a `PlaybackPlan` on Play/Record and the cpal callback
+drains a command queue; input arrives through a lock-free queue; structural edits
+are disabled while transport runs while gain/mute/FX sliders stay live. Per track:
+fixed `distortion → reverb → gain`; both effects and all six instruments are custom
+Rust DSP in `~/Projects/daw/src/dsp.rs`. Export reuses the same DSP offline to 16-bit stereo
+48 kHz WAV in `~/Music/`. Autosave is one project under
+`${XDG_DATA_HOME:-~/.local/share}/reckoner-daw/` (`project.json` + raw f32 takes).
+
+Installed for this user by `~/Projects/daw/install-daw.sh` as
+`~/.local/share/applications/reckoner-daw.desktop` (`Reckoner DAW`, class
+`reckoner-daw`), pointing at `~/Projects/daw/target/release/reckoner-daw`. Not wired into
+`install.sh`, the ISO package list, or Reckoner OS manifests (would need Rust +
+GPUI/cpal build deps). Input latency is uncompensated; violin is synthesized, not
+sampled. Live GUI verification was cut short because the desktop was in active use;
+see `docs/PROGRESS.md` for what is proven and what remains manual.
+
+## D18 — Theme system: one palette per theme, rendered into live configs
+
+Date: 2026-12-31
+Status: implemented; gruvbox (default) + catppuccin (Mocha)
+
+Themes are flat bash palette files in `hypr/themes/<name>.sh` (shell/UI slots +
+ANSI 16 + starship + fastfetch mascot colors). `hypr/theme.sh <name>` renders
+every target from that one palette: kitty `current-theme.conf` (the
+`transparent_background_colors` line moved out of static kitty.conf into the
+generated file so TUI transparency follows the theme), the starship
+`[palettes.theme]` block replaced in place (`palette = "theme"`),
+`btop/themes/theme.theme` (`btop.conf` now sets `color_theme = "theme"`),
+fastfetch's two-color mascot recolored by luminance (dark → `MASCOT_DARK`, light
+→ `MASCOT_LIGHT`), and `hypr/theme.lua` border colors loaded by `hyprland.lua`
+via `pcall(dofile, ...)` (old colors kept as fallback). The active theme name
+and a QML-friendly JSON palette live under `~/.local/state/reckoner/`; reloads
+are `SIGUSR1` kitty + `hyprctl reload`.
+
+Quickshell: `Gruvbox.qml` and `Miasma.qml` were replaced by a single
+`Theme.qml` whose `FileView` watches `theme.json`, so the shell recolors live
+without restarting Quickshell. The hardcoded outliers (`#f7768e` error,
+`#fb4934` hot, `#b0a187` focused pill) became palette properties (`error`,
+`hot`, `bright`), and Notifications/Wallpaper now use the unified palette
+instead of Miasma. `flowstate.sh` uses ANSI indexed colors (8/9/11) so the
+timer window follows kitty; its `~/Projects/flowstate` twin is updated too.
+
+`sync.sh` re-applies the active theme after mirroring, otherwise every sync
+would revert generated files to repo defaults. `kitty/current-theme.conf` was
+removed from the repo; `hypr/theme.lua`, `btop/themes/theme.theme` and
+`kitty/current-theme.conf` are live-generated extras, so `diff -r` intentionally
+shows them. `ThemeSwitcher.qml` follows the WallpaperSwitcher panel pattern
+(`mod+G`, IPC `bar theme`, system menu "theme" row) and stays open on apply so
+the live recolor is visible. Spicetify, GTK/Qt app chrome and per-theme
+wallpapers are not wired.

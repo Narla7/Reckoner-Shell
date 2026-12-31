@@ -127,3 +127,31 @@ unproven claim is not.
 | Hyprland cursor air-drag + shake-to-find (`hypr-dynamic-cursors`) | done (visual shake/tilt UNVERIFIED) | `packages/runtime.packages` adds `gcc make pkgconf git`; `install.sh` clones upstream, selects the commit pinned for the installed Hyprland commit from upstream `hyprpm.toml` (`244cf68…` for Hyprland `11cbc6c…`/0.57.2), builds against the system `hyprland` headers and installs `~/.local/share/reckoner/plugins/dynamic-cursors.so`; `hypr/hyprland.lua` calls `hl.plugin.load(...)` and sets `mode = "tilt"`, `shake.enabled = true` under `if hl.plugin.dynamic_cursors`. `bash -n install.sh` OK; `./install.sh --dry-run` twice exit 0; `./install.sh --no-packages` built the pinned plugin, mirror clean; `hyprctl plugin list` → `Plugin dynamic-cursors by Virt` v0.1; `hyprctl getoption plugin:dynamic_cursors:mode` → `str: tilt` `set: true`; `hyprctl getoption plugin:dynamic_cursors:shake:enabled` → `bool: true` `set: true`; `hyprctl reload` then `hyprctl configerrors` empty; `./sync.sh --dry-run` clean; `diff -r hypr ~/.config/hypr` clean; `qs log` no new QML errors. Actual pointer shaking/tilt rendering not visually exercised (no input injection) | 2026-12-30 |
 
 | 2026-12-10 | hypr | vim-motion focus/move keys, dedupe scratchpad bind, flowstate -> mod+T | `hyprctl reload && hyprctl configerrors` | empty | 2026-12-10 |
+
+## Reckoner DAW (2026-12-30)
+
+Standalone Rust + GPUI app; now lives at `~/Projects/daw` (moved out of `rice`), see `docs/DECISIONS.md` D17 and `~/Projects/daw/README.md`.
+
+| Task | Status | Evidence |
+|---|---|---|
+| Build release binary | done | `cd ~/Projects/daw && cargo build --release` → exit 0 (`target/release/reckoner-daw`); first build ~10 min / 681 crates, incremental ~9 s |
+| Headless tests | done | `cd ~/Projects/daw && cargo test --release` → 13 passed: reversed split/trim, note slicing, record overwrite, distortion bypass/finite, reverb tail decay, all six instruments non-silent/finite/release, engine instrument-note recording + release, engine input capture, engine reversed playback + pause, instrument clips through FX chain, offline mixdown/tail/mute/reverse, WAV header, storage roundtrip |
+| Native window + audio open | done | On Wayland: window class `reckoner-daw`, title `Reckoner DAW`; status bar showed `audio ready · pipewire/alsa · input ready` (CPAL output + input streams opened) |
+| Reckoner-styled UI | done | `grim` screenshot compared by hand: Gruvbox palette, JetBrains Mono, accent headers, flat borders, right inspector, timeline canvas, mouse piano; keyboard width adjusted to fit 941px tiled window, timeline fills viewport |
+| Live instrument take captured | done (partial) | Mouse-driven arm → record → piano keys → stop produced a saved Instrument clip + recorded note JSON, and a selected clip rendered in the timeline with note bars. Late automation clicks had crossed windows; post-fix `.occlude()` piano-overlap isolation and constant-width transport buttons were not re-exercised live |
+| Launcher entry | done | `~/Projects/daw/install-daw.sh` → `~/.local/share/applications/reckoner-daw.desktop` (Reckoner DAW), re-installed after the move from `rice`; `update-desktop-database` run |
+| Real mic capture / monitoring | UNVERIFIED | Devices open; no live take/monitor audition (shared desktop, feedback risk) |
+| Timeline UI gestures / export click / reload UI | UNVERIFIED | Logic + engine covered by tests; mouse operations and UI wiring not exercised end-to-end after the live-session interruption |
+| Installer / ISO integration | OPEN | Not wired into `install.sh` or package manifests; local launcher only |
+
+## Themes (2026-12-31)
+
+| Task | Status | Evidence |
+|---|---|---|
+| `hypr/theme.sh` + `hypr/themes/{gruvbox,catppuccin}.sh` | done | `bash -n hypr/theme.sh sync.sh hypr/flowstate.sh` ok; `hypr/theme.sh list` prints both themes; sandbox (`XDG_CONFIG_HOME`/`XDG_STATE_HOME` under `/tmp/opencode/theme-test`) `--no-reload catppuccin` twice → one `[palettes.theme]` block, catppuccin json/kitty/starship/btop/hypr generated, ascii colors `166;227;161` / `24;24;37`; back to gruvbox → ascii `cmp` identical to repo, starship `cmp` identical to repo; unknown theme exits 1 |
+| Live switch + reactive QML recolor | done | `./sync.sh`; `hyprctl reload`; `hyprctl configerrors` empty; `qs ipc call bar theme` → `hyprctl layers` shows `quickshell-theme-switcher` 380x1080; grim captures show panel + desktop switch gruvbox → catppuccin → gruvbox without restarting quickshell; `hyprctl getoption general:col.active_border` → `ff78824b ff3c4125` → `ffcba6f7 ff585b70` → `ff78824b ff3c4125`; `qs log` no new QML errors (pre-existing wallpaper/portal/mpris warnings only) |
+| `sync.sh` re-applies active theme | done | `theme.sh catppuccin` then `./sync.sh` exit 0 → kitty bg `#1e1e2e`, starship bg `#1e1e2e`, ascii `166;227;161`, state `catppuccin`; then `theme.sh gruvbox` → `diff -r starship ~/.config/starship` and `diff -r fastfetch ~/.config/fastfetch` clean; only live-only extras remain: `hypr/theme.lua`, `kitty/current-theme.conf`, `btop/themes/theme.theme` plus pre-existing wallpaper/kitty extras |
+| Keybind + system menu entry | done (physical keypress UNVERIFIED) | `hyprctl binds -j` → key `G`, modmask 64 → `qs ipc call bar theme`; `qs ipc call bar system` grim shows the `theme` row + hint; `qs ipc call bar close` hides panels |
+| kitty / starship config parse | done | `kitty --class theme-selftest /bin/true` exit 0, no config errors; `TERM=xterm-256color starship prompt` exit 0, no stderr; btop theme not opened live (applies on next btop launch) |
+| Flowstate ANSI palette | done (visual UNVERIFIED) | hardcoded miasma RGBs → ANSI indexes 8/9/11; `bash -n` ok; copied to `~/Projects/flowstate/flowstate.sh`, `cmp` identical; clock not visually re-run |
+| ThemeSwitcher keyboard/click delivery | UNVERIFIED | no input injection on host; IPC open/close and live recolor verified by screenshots |

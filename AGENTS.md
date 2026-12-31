@@ -57,21 +57,29 @@ and mark unverified work as unverified.
 
 - `hypr/hyprland.lua` is the only config (Hyprland 0.57.2, Lua required on 0.56+).
 - Workspace count is duplicated in `hyprland.lua` and `Bar.qml`'s `[1..5]` model.
-- Right-edge panels derive `SidePanelWindow`, use `Gruvbox.qml`, and set
+- Right-edge panels derive `SidePanelWindow`, use `Theme.qml`, and set
   `namespace: "quickshell-<name>"`. Adding one means a QML file, four touchpoints
   in `shell.qml` (property, `closeAllBut`, `sidePanelOpen`, `openXxx`), an IPC
   function on `bar`, and a keybind. `Calendar.qml` follows the same plumbing.
 - `shell.qml` IPC target `bar`: `wifi`, `audio`, `close`, `clipboard`, `emoji`,
   `calendar`, `launcher`, `system`, `notifications`, `mpris`, `flowstate`,
-  `sysmon`, `wallpaper`; target `notifications`: `dismiss`, `dismissAll`.
+  `sysmon`, `wallpaper`, `theme`; target `notifications`: `dismiss`, `dismissAll`.
 - Every text input uses `TypingFeedback.qml` (transparent `TextInput` + overlay;
   `masked: true` for passwords). Requires `qt6-multimedia`.
 - `flowstate.sh` writes `~/.local/state/flowstate/bar` as `phase seconds [paused]`;
   `Bar.qml` parses exactly that.
 - Emoji data: `/usr/share/noctalia/assets/emoji.json`; favourites live at
   `~/.config/hypr/emoji-favorites.txt` (live-only).
-- Themes: bar + right-edge panels use `Gruvbox.qml`; calendar, notifications, and
-  wallpaper use `Miasma.qml`.
+- Themes: one palette for the whole shell in `quickshell/Theme.qml`, loaded from
+  `~/.local/state/reckoner/theme.json` via a watched `FileView`. Palette files are
+  `hypr/themes/<name>.sh` (`gruvbox`, `catppuccin`); `hypr/theme.sh <name>|list|current`
+  renders kitty `current-theme.conf`, starship `[palettes.theme]`, btop
+  `themes/theme.theme`, fastfetch mascot colors, `hypr/theme.lua` (borders, loaded by
+  `hyprland.lua`) and the state files, then reloads kitty/Hyprland. `sync.sh`
+  re-applies the active theme after mirroring. Theme picker: `ThemeSwitcher.qml`
+  (`mod+G`, IPC `bar theme`, system-menu "theme" entry). Generated live files
+  (`kitty/current-theme.conf`, `btop/themes/theme.theme`, `hypr/theme.lua`) are
+  intentionally absent from the repo.
 - Starship: `starship/starship.toml`; fish loads it from live-only
   `~/.config/fish/config.fish`.
 
@@ -92,7 +100,7 @@ and mark unverified work as unverified.
   `Keys.onPressed` with an explicit key + modifier switch.
 - Do not reintroduce fuzzel/rofi for keyboard-driven UI; use QML panels.
 - Check `hyprland.lua` for keybind conflicts first. `mod+C` is clipboard; calendar
-  is `mod+M` (`Calendar.qml`'s `mod+C` comment is stale).
+  is `mod+M` (`Calendar.qml`'s `mod+C` comment is stale); theme switcher is `mod+G`.
 
 ## Deliberate quirks — don't "fix" them
 

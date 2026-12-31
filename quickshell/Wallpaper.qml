@@ -10,7 +10,7 @@ import QtQuick
 PanelWindow {
     id: wallpaper
 
-    readonly property Miasma pal: Miasma {}
+    readonly property Theme pal: Theme {}
     readonly property string stateHome: (Quickshell.env("XDG_STATE_HOME") || "").length > 0
         ? Quickshell.env("XDG_STATE_HOME")
         : Quickshell.env("HOME") + "/.local/state"
@@ -77,7 +77,7 @@ PanelWindow {
         bottom: true
     }
 
-    color: pal.bg0
+    color: pal.bg
     exclusionMode: ExclusionMode.Ignore
     WlrLayershell.layer: WlrLayer.Background
     WlrLayershell.namespace: "quickshell-wallpaper"

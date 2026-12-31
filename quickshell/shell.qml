@@ -19,6 +19,7 @@ ShellRoot {
     property bool flowstateOpen: false
     property bool sysmonOpen: false
     property bool wallpaperOpen: false
+    property bool themeOpen: false
 
     // top bar chrome: false = transparent, true = opaque gruvbox background
     property bool barOpaque: false
@@ -29,7 +30,7 @@ ShellRoot {
     // bumped by hyprland on Caps Lock so the bar refreshes the indicator at once
     property int capsTick: 0
 
-    readonly property bool sidePanelOpen: calendarOpen || clipboardOpen || emojiOpen || launcherOpen || systemMenuOpen || notificationCenterOpen || mprisOpen || wifiOpen || audioOpen || flowstateOpen || sysmonOpen || wallpaperOpen
+    readonly property bool sidePanelOpen: calendarOpen || clipboardOpen || emojiOpen || launcherOpen || systemMenuOpen || notificationCenterOpen || mprisOpen || wifiOpen || audioOpen || flowstateOpen || sysmonOpen || wallpaperOpen || themeOpen
 
     function closeAllBut(which) {
         calendarOpen = which === "calendar";
@@ -44,6 +45,7 @@ ShellRoot {
         flowstateOpen = which === "flowstate";
         sysmonOpen = which === "sysmon";
         wallpaperOpen = which === "wallpaper";
+        themeOpen = which === "theme";
     }
 
     function openClipboard() {
@@ -99,6 +101,10 @@ ShellRoot {
         closeAllBut(wallpaperOpen ? "" : "wallpaper");
     }
 
+    function openTheme() {
+        closeAllBut(themeOpen ? "" : "theme");
+    }
+
     function toggleBarBackground() {
         barOpaque = !barOpaque;
     }
@@ -152,6 +158,10 @@ ShellRoot {
     WallpaperSwitcher {
         shell: root
         wallpaper: wallpaperSurface
+    }
+
+    ThemeSwitcher {
+        shell: root
     }
 
     Clipboard {
@@ -234,6 +244,10 @@ ShellRoot {
 
         function wallpaper() {
             root.openWallpaper();
+        }
+
+        function theme() {
+            root.openTheme();
         }
 
         function togglebar() {

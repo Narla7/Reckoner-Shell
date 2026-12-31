@@ -4,12 +4,12 @@ import Quickshell.Services.Notifications
 import QtQuick
 import QtQuick.Layouts
 
-// Miasma-styled notification popups, top-right. Replaces dunst.
+// Theme-styled notification popups, top-right. Replaces dunst.
 PanelWindow {
     id: notifWindow
 
     property var shell
-    readonly property Miasma pal: Miasma {}
+    readonly property Theme pal: Theme {}
 
     property int uidCounter: 0
 
@@ -141,9 +141,9 @@ PanelWindow {
                 width: notifColumn.width
                 implicitHeight: cardContent.implicitHeight + 16
                 height: implicitHeight
-                color: notifWindow.pal.bg1
+                color: notifWindow.pal.bg
                 border.width: 1
-                border.color: notifWindow.pal.bg2
+                border.color: notifWindow.pal.border
 
                 property int effectiveTimeout: {
                     var t = model.expireTimeout;
@@ -190,7 +190,7 @@ PanelWindow {
                         Text {
                             Layout.fillWidth: true
                             text: card.model.appName
-                            color: notifWindow.pal.fg1
+                            color: notifWindow.pal.muted
                             font.family: notifWindow.pal.font
                             font.pixelSize: 10
                             elide: Text.ElideRight
@@ -199,7 +199,7 @@ PanelWindow {
                         Rectangle {
                             width: 16
                             height: 16
-                            color: closeMouse.containsMouse ? notifWindow.pal.bg2 : "transparent"
+                            color: closeMouse.containsMouse ? notifWindow.pal.hover : "transparent"
                             Text {
                                 anchors.centerIn: parent
                                 text: "×"
@@ -232,7 +232,7 @@ PanelWindow {
                         Layout.fillWidth: true
                         visible: card.model.body !== ""
                         text: card.model.body
-                        color: notifWindow.pal.fg1
+                        color: notifWindow.pal.muted
                         font.family: notifWindow.pal.font
                         font.pixelSize: 11
                         wrapMode: Text.Wrap
@@ -250,9 +250,9 @@ PanelWindow {
                                 required property var modelData
                                 width: actionLabel.implicitWidth + 10
                                 height: 18
-                                color: actionMouse.containsMouse ? notifWindow.pal.bg2 : "transparent"
+                                color: actionMouse.containsMouse ? notifWindow.pal.hover : "transparent"
                                 border.width: 1
-                                border.color: notifWindow.pal.bg2
+                                border.color: notifWindow.pal.border
 
                                 Text {
                                     id: actionLabel

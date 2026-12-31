@@ -362,7 +362,7 @@ SidePanelWindow {
 
                     Text {
                         text: audioPanel.sinkMuted ? "muted" : audioPanel.sinkVol + "%"
-                        color: audioPanel.sinkMuted ? "#f7768e" : audioPanel.pal.fg
+                        color: audioPanel.sinkMuted ? audioPanel.pal.error : audioPanel.pal.fg
                         font.family: audioPanel.pal.font
                         font.pixelSize: 16
                         font.bold: true
@@ -505,7 +505,7 @@ SidePanelWindow {
 
                     Text {
                         text: audioPanel.srcMuted ? "muted" : audioPanel.srcVol + "%"
-                        color: audioPanel.srcMuted ? "#f7768e" : audioPanel.pal.fg
+                        color: audioPanel.srcMuted ? audioPanel.pal.error : audioPanel.pal.fg
                         font.family: audioPanel.pal.font
                         font.pixelSize: 16
                         font.bold: true
@@ -697,7 +697,7 @@ SidePanelWindow {
 
                                 Text {
                                     text: streamRow.modelData.muted ? "muted" : streamRow.modelData.volume + "%"
-                                    color: streamRow.modelData.muted ? "#f7768e" : audioPanel.pal.muted
+                                    color: streamRow.modelData.muted ? audioPanel.pal.error : audioPanel.pal.muted
                                     font.family: audioPanel.pal.font
                                     font.pixelSize: 9
                                 }

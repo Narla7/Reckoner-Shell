@@ -16,7 +16,7 @@ PanelWindow {
     property string namespace: "quickshell-panel"
     signal actionClicked()
 
-    readonly property Gruvbox pal: Gruvbox {}
+    readonly property Theme pal: Theme {}
     readonly property int panelWidth: pal.panelWidth
 
     anchors {

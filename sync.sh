@@ -38,3 +38,10 @@ for dir in hypr quickshell kitty starship btop fastfetch; do
     mkdir -p "$dest/$dir"
     rsync -a --checksum --itemize-changes "${dry[@]}" "${excludes[@]}" "$repo/$dir/" "$dest/$dir/"
 done
+
+# Re-apply the active theme so mirroring never resets the generated theme
+# files (kitty theme, starship palette, btop theme, fastfetch mascot, hypr borders).
+if [ "${#dry[@]}" -eq 0 ] && [ -x "$dest/hypr/theme.sh" ]; then
+    active="$(cat "${XDG_STATE_HOME:-$HOME/.local/state}/reckoner/theme" 2>/dev/null || true)"
+    "$dest/hypr/theme.sh" "${active:-gruvbox}" >/dev/null
+fi
