@@ -40,6 +40,11 @@ rsync
 fastfetch
 fish
 
+# file manager + qt theming (kde platform theme reads kdeglobals)
+dolphin
+plasma-integration
+kcolorscheme
+
 # QtMultimedia is required by TypingFeedback.qml and Launcher.qml
 qt6-multimedia
 

@@ -79,6 +79,7 @@ printf '%s\n' "$cmd" > "$state/theme"
 cat > "$state/theme.json" <<EOF
 {
   "name": "$NAME",
+  "id": "$cmd",
   "bg": "$BG",
   "row": "$ROW",
   "hover": "$HOVER",
@@ -246,6 +247,275 @@ return {
 }
 EOF
 
+# ───────────────────────────────────────────────────────────── qt / kde
+hex_csv() {
+    local h="${1#\#}"
+    printf '%d,%d,%d' "$((16#${h:0:2}))" "$((16#${h:2:2}))" "$((16#${h:4:2}))"
+}
+
+write_if_changed() { # $1 dest, $2 source file
+    mkdir -p "$(dirname "$1")"
+    if [ ! -f "$1" ] || ! cmp -s "$2" "$1"; then
+        cat "$2" > "$1"
+    fi
+}
+
+scheme="Reckoner-$cmd"
+scheme_tmp="$(mktemp "${TMPDIR:-/tmp}/reckoner-scheme.XXXXXX")"
+cat > "$scheme_tmp" <<EOF
+[ColorEffects:Disabled]
+Color=$(hex_csv "$ROW")
+ColorAmount=0
+ColorEffect=0
+ContrastAmount=0.65000000000000002
+ContrastEffect=1
+IntensityAmount=0.10000000000000001
+IntensityEffect=2
+
+[ColorEffects:Inactive]
+ChangeSelectionColor=true
+Color=$(hex_csv "$MUTED")
+ColorAmount=0.025000000000000001
+ColorEffect=2
+ContrastAmount=0.10000000000000001
+ContrastEffect=2
+Enable=true
+IntensityAmount=0
+IntensityEffect=0
+
+[Colors:Button]
+BackgroundAlternate=$(hex_csv "$HOVER")
+BackgroundNormal=$(hex_csv "$BG")
+DecorationFocus=$(hex_csv "$ACCENT")
+DecorationHover=$(hex_csv "$ANSI4")
+ForegroundActive=$(hex_csv "$BRIGHT")
+ForegroundInactive=$(hex_csv "$MUTED")
+ForegroundLink=$(hex_csv "$ACCENT")
+ForegroundNegative=$(hex_csv "$ERROR")
+ForegroundNeutral=$(hex_csv "$ANSI3")
+ForegroundNormal=$(hex_csv "$FG")
+ForegroundPositive=$(hex_csv "$ANSI2")
+ForegroundVisited=$(hex_csv "$ANSI5")
+
+[Colors:Selection]
+BackgroundAlternate=$(hex_csv "$ACCENT")
+BackgroundNormal=$(hex_csv "$ACCENT")
+DecorationFocus=$(hex_csv "$ACCENT")
+DecorationHover=$(hex_csv "$ANSI4")
+ForegroundActive=$(hex_csv "$ACCENT_FG")
+ForegroundInactive=$(hex_csv "$ACCENT_FG")
+ForegroundLink=$(hex_csv "$ACCENT_FG")
+ForegroundNegative=$(hex_csv "$ERROR")
+ForegroundNeutral=$(hex_csv "$ANSI3")
+ForegroundNormal=$(hex_csv "$ACCENT_FG")
+ForegroundPositive=$(hex_csv "$ANSI2")
+ForegroundVisited=$(hex_csv "$ANSI5")
+
+[Colors:Tooltip]
+BackgroundAlternate=$(hex_csv "$HOVER")
+BackgroundNormal=$(hex_csv "$BG")
+DecorationFocus=$(hex_csv "$ACCENT")
+DecorationHover=$(hex_csv "$ANSI4")
+ForegroundActive=$(hex_csv "$BRIGHT")
+ForegroundInactive=$(hex_csv "$MUTED")
+ForegroundLink=$(hex_csv "$ACCENT")
+ForegroundNegative=$(hex_csv "$ERROR")
+ForegroundNeutral=$(hex_csv "$ANSI3")
+ForegroundNormal=$(hex_csv "$FG")
+ForegroundPositive=$(hex_csv "$ANSI2")
+ForegroundVisited=$(hex_csv "$ANSI5")
+
+[Colors:View]
+BackgroundAlternate=$(hex_csv "$HOVER")
+BackgroundNormal=$(hex_csv "$BG")
+DecorationFocus=$(hex_csv "$ACCENT")
+DecorationHover=$(hex_csv "$ANSI4")
+ForegroundActive=$(hex_csv "$BRIGHT")
+ForegroundInactive=$(hex_csv "$MUTED")
+ForegroundLink=$(hex_csv "$ACCENT")
+ForegroundNegative=$(hex_csv "$ERROR")
+ForegroundNeutral=$(hex_csv "$ANSI3")
+ForegroundNormal=$(hex_csv "$FG")
+ForegroundPositive=$(hex_csv "$ANSI2")
+ForegroundVisited=$(hex_csv "$ANSI5")
+
+[Colors:Window]
+BackgroundAlternate=$(hex_csv "$HOVER")
+BackgroundNormal=$(hex_csv "$BG")
+DecorationFocus=$(hex_csv "$ACCENT")
+DecorationHover=$(hex_csv "$ANSI4")
+ForegroundActive=$(hex_csv "$BRIGHT")
+ForegroundInactive=$(hex_csv "$MUTED")
+ForegroundLink=$(hex_csv "$ACCENT")
+ForegroundNegative=$(hex_csv "$ERROR")
+ForegroundNeutral=$(hex_csv "$ANSI3")
+ForegroundNormal=$(hex_csv "$FG")
+ForegroundPositive=$(hex_csv "$ANSI2")
+ForegroundVisited=$(hex_csv "$ANSI5")
+
+[General]
+ColorScheme=$scheme
+Name=$scheme
+shadeSortColumn=true
+
+[KDE]
+contrast=4
+
+[WM]
+activeBackground=$(hex_csv "$BG")
+activeBlend=$(hex_csv "$ACCENT")
+activeForeground=$(hex_csv "$FG")
+inactiveBackground=$(hex_csv "$BG")
+inactiveBlend=$(hex_csv "$BORDER")
+inactiveForeground=$(hex_csv "$MUTED")
+EOF
+write_if_changed "${XDG_DATA_HOME:-$HOME/.local/share}/color-schemes/$scheme.colors" "$scheme_tmp"
+rm -f "$scheme_tmp"
+if command -v plasma-apply-colorscheme >/dev/null 2>&1; then
+    plasma-apply-colorscheme "$scheme" >/dev/null 2>&1 || true
+fi
+
+# ───────────────────────────────────────────────────────────── gtk (Darkly/Breeze vars + libadwaita)
+gtk_tmp="$(mktemp "${TMPDIR:-/tmp}/reckoner-gtk.XXXXXX")"
+cat > "$gtk_tmp" <<EOF
+@define-color borders_breeze $BORDER;
+@define-color content_view_bg_breeze $BG;
+@define-color error_color_backdrop_breeze $ERROR;
+@define-color error_color_breeze $ERROR;
+@define-color error_color_insensitive_backdrop_breeze $ERROR;
+@define-color error_color_insensitive_breeze $ERROR;
+@define-color insensitive_base_color_breeze $ROW;
+@define-color insensitive_base_fg_color_breeze $MUTED;
+@define-color insensitive_bg_color_breeze $ROW;
+@define-color insensitive_borders_breeze $BORDER;
+@define-color insensitive_fg_color_breeze $MUTED;
+@define-color insensitive_selected_bg_color_breeze $HOVER;
+@define-color insensitive_selected_fg_color_breeze $MUTED;
+@define-color insensitive_unfocused_bg_color_breeze $ROW;
+@define-color insensitive_unfocused_fg_color_breeze $MUTED;
+@define-color insensitive_unfocused_selected_bg_color_breeze $HOVER;
+@define-color insensitive_unfocused_selected_fg_color_breeze $MUTED;
+@define-color link_color_breeze $ACCENT;
+@define-color link_visited_color_breeze $ANSI5;
+@define-color success_color_backdrop_breeze $ANSI2;
+@define-color success_color_breeze $ANSI2;
+@define-color success_color_insensitive_backdrop_breeze $ANSI2;
+@define-color success_color_insensitive_breeze $ANSI2;
+@define-color theme_base_color_breeze $BG;
+@define-color theme_bg_color_breeze $BG;
+@define-color theme_button_background_backdrop_breeze $BG;
+@define-color theme_button_background_backdrop_insensitive_breeze $ROW;
+@define-color theme_button_background_insensitive_breeze $ROW;
+@define-color theme_button_background_normal_breeze $BG;
+@define-color theme_button_decoration_focus_backdrop_breeze $ACCENT;
+@define-color theme_button_decoration_focus_backdrop_insensitive_breeze $BORDER;
+@define-color theme_button_decoration_focus_breeze $ACCENT;
+@define-color theme_button_decoration_focus_insensitive_breeze $BORDER;
+@define-color theme_button_decoration_hover_backdrop_breeze $ANSI4;
+@define-color theme_button_decoration_hover_backdrop_insensitive_breeze $BORDER;
+@define-color theme_button_decoration_hover_breeze $ANSI4;
+@define-color theme_button_decoration_hover_insensitive_breeze $BORDER;
+@define-color theme_button_foreground_active_backdrop_breeze $FG;
+@define-color theme_button_foreground_active_backdrop_insensitive_breeze $MUTED;
+@define-color theme_button_foreground_active_breeze $FG;
+@define-color theme_button_foreground_active_insensitive_breeze $MUTED;
+@define-color theme_button_foreground_backdrop_breeze $FG;
+@define-color theme_button_foreground_backdrop_insensitive_breeze $MUTED;
+@define-color theme_button_foreground_insensitive_breeze $MUTED;
+@define-color theme_button_foreground_normal_breeze $FG;
+@define-color theme_fg_color_breeze $FG;
+@define-color theme_header_background_backdrop_breeze $BG;
+@define-color theme_header_background_breeze $BG;
+@define-color theme_header_background_light_breeze $BG;
+@define-color theme_header_foreground_backdrop_breeze $FG;
+@define-color theme_header_foreground_breeze $FG;
+@define-color theme_header_foreground_insensitive_backdrop_breeze $MUTED;
+@define-color theme_header_foreground_insensitive_breeze $MUTED;
+@define-color theme_hovering_selected_bg_color_breeze $ANSI4;
+@define-color theme_selected_bg_color_breeze $ACCENT;
+@define-color theme_selected_fg_color_breeze $ACCENT_FG;
+@define-color theme_text_color_breeze $FG;
+@define-color theme_titlebar_background_backdrop_breeze $BG;
+@define-color theme_titlebar_background_breeze $BG;
+@define-color theme_titlebar_background_light_breeze $BG;
+@define-color theme_titlebar_foreground_backdrop_breeze $MUTED;
+@define-color theme_titlebar_foreground_breeze $FG;
+@define-color theme_titlebar_foreground_insensitive_backdrop_breeze $MUTED;
+@define-color theme_titlebar_foreground_insensitive_breeze $MUTED;
+@define-color theme_unfocused_base_color_breeze $BG;
+@define-color theme_unfocused_bg_color_breeze $BG;
+@define-color theme_unfocused_fg_color_breeze $MUTED;
+@define-color theme_unfocused_selected_bg_color_alt_breeze $HOVER;
+@define-color theme_unfocused_selected_bg_color_breeze $HOVER;
+@define-color theme_unfocused_selected_fg_color_breeze $FG;
+@define-color theme_unfocused_text_color_breeze $MUTED;
+@define-color theme_unfocused_view_bg_color_breeze $ROW;
+@define-color theme_unfocused_view_text_color_breeze $MUTED;
+@define-color theme_view_active_decoration_color_breeze $ACCENT;
+@define-color theme_view_hover_decoration_color_breeze $ANSI4;
+@define-color tooltip_background_breeze $BG;
+@define-color tooltip_border_breeze $BORDER;
+@define-color tooltip_text_breeze $FG;
+@define-color unfocused_borders_breeze $BORDER;
+@define-color unfocused_insensitive_borders_breeze $BORDER;
+@define-color warning_color_backdrop_breeze $ANSI3;
+@define-color warning_color_breeze $ANSI3;
+@define-color warning_color_insensitive_backdrop_breeze $ANSI3;
+@define-color warning_color_insensitive_breeze $ANSI3;
+EOF
+# gtk3: Breeze/Darkly vars only
+write_if_changed "$config/gtk-3.0/colors.css" "$gtk_tmp"
+# gtk4: same plus libadwaita named colors for GTK4/Adwaita apps
+cat >> "$gtk_tmp" <<EOF
+@define-color accent_color $ACCENT;
+@define-color accent_bg_color $ACCENT;
+@define-color accent_fg_color $ACCENT_FG;
+@define-color destructive_color $ERROR;
+@define-color destructive_bg_color $ERROR;
+@define-color destructive_fg_color $ACCENT_FG;
+@define-color success_color $ANSI2;
+@define-color success_bg_color $ANSI2;
+@define-color success_fg_color $ACCENT_FG;
+@define-color warning_color $ANSI3;
+@define-color warning_bg_color $ANSI3;
+@define-color warning_fg_color $ACCENT_FG;
+@define-color error_color $ERROR;
+@define-color error_bg_color $ERROR;
+@define-color error_fg_color $ACCENT_FG;
+@define-color window_bg_color $BG;
+@define-color window_fg_color $FG;
+@define-color view_bg_color $BG;
+@define-color view_fg_color $FG;
+@define-color headerbar_bg_color $BG;
+@define-color headerbar_fg_color $FG;
+@define-color headerbar_border_color $BORDER;
+@define-color headerbar_backdrop_color $BG;
+@define-color headerbar_shade_color $BORDER;
+@define-color sidebar_bg_color $ROW;
+@define-color sidebar_fg_color $FG;
+@define-color sidebar_backdrop_color $ROW;
+@define-color sidebar_shade_color $BORDER;
+@define-color secondary_sidebar_bg_color $ROW;
+@define-color secondary_sidebar_fg_color $FG;
+@define-color secondary_sidebar_backdrop_color $ROW;
+@define-color secondary_sidebar_shade_color $BORDER;
+@define-color card_bg_color $HOVER;
+@define-color card_fg_color $FG;
+@define-color card_shade_color $BORDER;
+@define-color dialog_bg_color $BG;
+@define-color dialog_fg_color $FG;
+@define-color popover_bg_color $HOVER;
+@define-color popover_fg_color $FG;
+@define-color popover_shade_color $BORDER;
+@define-color shade_color $BORDER;
+@define-color scrollbar_outline_color $BG;
+EOF
+write_if_changed "$config/gtk-4.0/colors.css" "$gtk_tmp"
+rm -f "$gtk_tmp"
+for v in 3.0 4.0; do
+    [ -f "$config/gtk-$v/gtk.css" ] || printf "@import 'colors.css';\n" > "$config/gtk-$v/gtk.css"
+done
+
 # ───────────────────────────────────────────────────────────── fastfetch
 hex_rgb() {
     local h="${1#\#}"
@@ -292,6 +562,255 @@ recolor_ascii() {
 
 recolor_ascii "$config/fastfetch/ascii.txt"
 recolor_ascii "$config/fastfetch/ascii-fallback.txt"
+
+# ───────────────────────────────────────────────────────────── zen browser
+# Gecko only parses userChrome.css/userContent.css at startup, so a switch
+# takes effect after Zen is restarted. chrome/zen-themes.css is left alone
+# (owned by Zen Mods).
+zen_dir="$config/zen"
+if [ -f "$zen_dir/profiles.ini" ]; then
+    zen_chrome_tmp="$(mktemp "${TMPDIR:-/tmp}/reckoner-zen-chrome.XXXXXX")"
+    zen_content_tmp="$(mktemp "${TMPDIR:-/tmp}/reckoner-zen-content.XXXXXX")"
+    # accent-tinted chrome surfaces (accent mixed into bg) instead of neutral/cool greys
+    zen_bg="color-mix(in srgb, $ACCENT 10%, $ROW 90%)"
+    zen_row="color-mix(in srgb, $ACCENT 8%, $ROW 92%)"
+    zen_tab="color-mix(in srgb, $ACCENT 20%, $ROW 80%)"
+    zen_tab_hover="color-mix(in srgb, $ACCENT 14%, $ROW 86%)"
+    cat > "$zen_chrome_tmp" <<EOF
+/* Generated by ~/.config/hypr/theme.sh — theme: $NAME.
+   Restart Zen to apply: Gecko reads userChrome.css at startup only. */
+:root:root {
+  color-scheme: dark !important;
+
+  /* Firefox chrome */
+  --lwt-accent-color: $zen_bg !important;
+  --lwt-text-color: $FG !important;
+  --lwt-selected-tab-background-color: $zen_tab !important;
+  --lwt-tab-text: $FG !important;
+  --lwt-toolbarbutton-icon-fill: $FG !important;
+  --lwt-toolbarbutton-hover-background: $HOVER !important;
+  --lwt-toolbarbutton-active-background: $BORDER !important;
+  --lwt-toolbar-field-background-color: $zen_row !important;
+  --lwt-toolbar-field-color: $FG !important;
+  --lwt-toolbar-field-border-color: $BORDER !important;
+  --toolbar-bgcolor: $zen_bg !important;
+  --toolbar-color: $FG !important;
+  --toolbar-field-background-color: $zen_row !important;
+  --toolbar-field-color: $FG !important;
+  --toolbar-field-border-color: $BORDER !important;
+  --toolbar-field-focus-background-color: $zen_row !important;
+  --toolbar-field-focus-color: $FG !important;
+  --toolbar-field-focus-border-color: $ACCENT !important;
+  --toolbar-field-focus-outline-color: $ACCENT !important;
+  --toolbarbutton-hover-background: $HOVER !important;
+  --toolbarbutton-active-background: $BORDER !important;
+  --toolbarbutton-icon-fill: $FG !important;
+  --tab-selected-bgcolor: $zen_tab !important;
+  --tab-selected-textcolor: $FG !important;
+  --tab-hover-background-color: $zen_tab_hover !important;
+  --tab-border-color-selected: $BORDER !important;
+  --tab-border-color-accent: $ACCENT !important;
+  --arrowpanel-background: $HOVER !important;
+  --arrowpanel-color: $FG !important;
+  --arrowpanel-border-color: $BORDER !important;
+  --panel-background: $HOVER !important;
+  --panel-color: $FG !important;
+  --panel-border-color: $BORDER !important;
+  --panel-separator-color: $BORDER !important;
+  --focus-outline-color: $ACCENT !important;
+  --link-color: $ACCENT !important;
+  --link-color-hover: $BRIGHT !important;
+  --urlbar-box-bgcolor: $HOVER !important;
+  --urlbar-box-hover-bgcolor: $HOVER !important;
+  --urlbar-box-active-bgcolor: $BORDER !important;
+  --urlbarView-highlight-background: $HOVER !important;
+  --urlbarView-highlight-color: $FG !important;
+  --urlbarView-hover-background: $zen_row !important;
+  --urlbarView-separator-color: $BORDER !important;
+  --sidebar-background-color: $zen_bg !important;
+  --sidebar-text-color: $FG !important;
+  --sidebar-border-color: $BORDER !important;
+  --sidebar-content-separator-color: $BORDER !important;
+  --input-background-color: $zen_row !important;
+  --input-border-color: $BORDER !important;
+  --in-content-page-background: $BG !important;
+  --in-content-page-color: $FG !important;
+  --in-content-accent-color: $ACCENT !important;
+  --in-content-accent-color-active: $ACCENT !important;
+  --in-content-button-background: $HOVER !important;
+  --in-content-button-background-hover: $BORDER !important;
+  --in-content-button-text-color: $FG !important;
+  --in-content-primary-button-background: $ACCENT !important;
+  --in-content-primary-button-background-hover: $BRIGHT !important;
+  --in-content-primary-button-text-color: $ACCENT_FG !important;
+  --in-content-box-background: $zen_row !important;
+  --in-content-box-border-color: $BORDER !important;
+  --in-content-deemphasized-text: $MUTED !important;
+
+  /* Zen */
+  --zen-primary-color: $ACCENT !important;
+  --zen-branding-bg: $BG !important;
+  --zen-branding-bg-reverse: $FG !important;
+  --zen-main-browser-background: $zen_bg !important;
+  --zen-main-browser-background-toolbar: $zen_bg !important;
+  --zen-themed-toolbar-bg-transparent: $zen_bg !important;
+  --zen-navigator-toolbox-background: $zen_bg !important;
+  --zen-urlbar-background: $zen_row !important;
+  --toolbox-textcolor: $FG !important;
+  --toolbox-textcolor-inactive: $MUTED !important;
+  --zen-colors-border: $BORDER !important;
+  --zen-colors-border-contrast: $BORDER !important;
+  --zen-colors-hover-bg: $HOVER !important;
+  --zen-colors-input-bg: $zen_row !important;
+  --zen-colors-tertiary: $BG !important;
+  --zen-colors-primary-foreground: $FG !important;
+  --zen-input-border-color: $BORDER !important;
+  --zen-toolbar-element-bg: $HOVER !important;
+  --zen-toolbar-element-bg-hover: $BORDER !important;
+  --toolbarbutton-background-color-hover: $HOVER !important;
+  --toolbarbutton-background-color-active: $BORDER !important;
+  --tab-background-color-selected: $zen_tab !important;
+  --tab-background-color-hover: $zen_tab_hover !important;
+  --zen-accent-button-background: $ACCENT !important;
+  --button-background-color-primary: $ACCENT !important;
+  --button-background-color-primary-hover: $BRIGHT !important;
+  --button-background-color-primary-active: $ACCENT !important;
+  --button-primary-color: $ACCENT_FG !important;
+  --button-text-color-primary: $ACCENT_FG !important;
+  --zen-sidebar-notification-bg: $zen_row !important;
+}
+
+::selection {
+  background-color: $ACCENT !important;
+  color: $ACCENT_FG !important;
+}
+EOF
+    cat > "$zen_content_tmp" <<EOF
+/* Generated by ~/.config/hypr/theme.sh — theme: $NAME. */
+:root {
+  scrollbar-color: $BORDER $BG;
+}
+
+::selection {
+  background-color: $ACCENT !important;
+  color: $ACCENT_FG !important;
+}
+
+@-moz-document url-prefix("about:"), url-prefix("chrome://browser/") {
+  :root {
+    --in-content-page-background: $BG !important;
+    --in-content-page-color: $FG !important;
+    --in-content-accent-color: $ACCENT !important;
+    --in-content-accent-color-active: $ACCENT !important;
+    --in-content-button-background: $HOVER !important;
+    --in-content-button-background-hover: $BORDER !important;
+    --in-content-button-text-color: $FG !important;
+    --in-content-primary-button-background: $ACCENT !important;
+    --in-content-primary-button-background-hover: $BRIGHT !important;
+    --in-content-primary-button-text-color: $ACCENT_FG !important;
+    --in-content-box-background: $ROW !important;
+    --in-content-box-border-color: $BORDER !important;
+    --in-content-deemphasized-text: $MUTED !important;
+    --newtab-background-color: $BG !important;
+    --newtab-background-color-secondary: $ROW !important;
+    --newtab-text-primary-color: $FG !important;
+    --newtab-text-secondary-color: $MUTED !important;
+    --newtab-primary-action-background: $ACCENT !important;
+    --newtab-primary-action-background-hover: $BRIGHT !important;
+    --newtab-element-hover-color: $HOVER !important;
+    --newtab-element-active-color: $BORDER !important;
+    --newtab-card-background-color: $ROW !important;
+    --newtab-card-border-color: $BORDER !important;
+    --newtab-border-color: $BORDER !important;
+  }
+
+  html,
+  body {
+    background-color: $BG !important;
+    color: $FG !important;
+  }
+}
+EOF
+    while IFS= read -r rel; do
+        case "$rel" in
+            /*) prof="$rel" ;;
+            *) prof="$zen_dir/$rel" ;;
+        esac
+        [ -d "$prof/chrome" ] || continue
+        write_if_changed "$prof/chrome/userChrome.css" "$zen_chrome_tmp"
+        write_if_changed "$prof/chrome/userContent.css" "$zen_content_tmp"
+        ujs="$prof/user.js"
+        utmp="$(mktemp "${TMPDIR:-/tmp}/reckoner-zen-userjs.XXXXXX")"
+        if [ -f "$ujs" ]; then
+            grep -vE '^user_pref\("(toolkit\.legacyUserProfileCustomizations\.stylesheets|zen\.theme\.accent-color)",' \
+                "$ujs" > "$utmp" || true
+        fi
+        printf 'user_pref("toolkit.legacyUserProfileCustomizations.stylesheets", true);\n' >> "$utmp"
+        printf 'user_pref("zen.theme.accent-color", "%s");\n' "$ACCENT" >> "$utmp"
+        if [ ! -f "$ujs" ] || ! cmp -s "$utmp" "$ujs"; then
+            cat "$utmp" > "$ujs"
+        fi
+        rm -f "$utmp"
+    done < <(awk '/^Path=/{sub(/^Path=/,""); print}' "$zen_dir/profiles.ini" | sort -u)
+    rm -f "$zen_chrome_tmp" "$zen_content_tmp"
+fi
+
+# ───────────────────────────────────────────────────────────── per-theme wallpaper
+# Remember the current wallpaper under the theme folder it lives in, then
+# switch to this theme's last-used wallpaper (fallback: wall.* or the first
+# image in wallpapers/<theme>/). Skipped when the theme has no images yet.
+shell_state="${XDG_STATE_HOME:-$HOME/.local/state}/narla-shell"
+wall_state="$shell_state/wallpaper"
+wall_mem="$shell_state/wallpapers"
+wall_dir="$config/quickshell/wallpapers"
+
+wall_owner() { # prints the theme folder name if the path is under wallpapers/<theme>/
+    case "$1" in
+        "$wall_dir"/*/*)
+            local rest="${1#"$wall_dir"/}"
+            printf '%s' "${rest%%/*}"
+            ;;
+    esac
+}
+
+if [ -d "$wall_dir" ]; then
+    cur=""
+    if [ -f "$wall_state" ]; then
+        cur="$(head -n 1 "$wall_state" | tr -d '\r')"
+    fi
+    if [ -n "$cur" ] && [ -f "$cur" ]; then
+        owner="$(wall_owner "$cur")"
+        if [ -n "$owner" ] && [ -d "$wall_dir/$owner" ]; then
+            mkdir -p "$wall_mem"
+            if [ ! -f "$wall_mem/$owner" ] ||
+                [ "$(head -n 1 "$wall_mem/$owner" | tr -d '\r')" != "$cur" ]; then
+                printf '%s\n' "$cur" > "$wall_mem/$owner"
+            fi
+        fi
+    fi
+    target=""
+    if [ -f "$wall_mem/$cmd" ]; then
+        cand="$(head -n 1 "$wall_mem/$cmd" | tr -d '\r')"
+        if [ -n "$cand" ] && [ -f "$cand" ]; then
+            target="$cand"
+        fi
+    fi
+    if [ -z "$target" ] && [ -d "$wall_dir/$cmd" ]; then
+        target="$(find "$wall_dir/$cmd" -maxdepth 1 -type f \
+            \( -iname 'wall.*' -o -iname 'wallpaper.*' \) \
+            \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' \) \
+            -print 2>/dev/null | sort | sed -n '1p')"
+        if [ -z "$target" ]; then
+            target="$(find "$wall_dir/$cmd" -maxdepth 1 -type f \
+                \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' \) \
+                -print 2>/dev/null | sort | sed -n '1p')"
+        fi
+    fi
+    if [ -n "$target" ] && [ -f "$target" ] && [ "$target" != "$cur" ]; then
+        mkdir -p "$shell_state"
+        printf '%s\n' "$target" > "$wall_state"
+    fi
+fi
 
 # ───────────────────────────────────────────────────────────── reload apps
 if [ "$no_reload" -eq 0 ]; then

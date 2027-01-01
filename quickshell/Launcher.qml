@@ -36,7 +36,11 @@ SidePanelWindow {
     }
 
     function matches(entry, query) {
-        return query.length === 0 || entry.name.toLowerCase().indexOf(query) >= 0;
+        if (query.length === 0)
+            return true;
+        var haystack = [entry.name, entry.genericName, entry.keywords, entry.comment]
+            .join(" ").toLowerCase();
+        return haystack.indexOf(query) >= 0;
     }
 
     function rebuild() {

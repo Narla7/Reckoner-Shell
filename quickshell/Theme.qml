@@ -22,6 +22,7 @@ QtObject {
         }
     }
 
+    readonly property string themeId: data.id || "gruvbox"
     readonly property color bg: data.bg || "#282828"
     readonly property color row: data.row || "#1d2021"
     readonly property color hover: data.hover || "#3c3836"

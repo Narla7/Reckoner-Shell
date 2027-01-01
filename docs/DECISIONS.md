@@ -281,3 +281,168 @@ shows them. `ThemeSwitcher.qml` follows the WallpaperSwitcher panel pattern
 (`mod+G`, IPC `bar theme`, system menu "theme" row) and stays open on apply so
 the live recolor is visible. Spicetify, GTK/Qt app chrome and per-theme
 wallpapers are not wired.
+
+## D19 — Wallpapers grouped per theme; switcher asks for a theme first
+
+Date: 2026-12-31
+Status: implemented
+
+`quickshell/wallpapers/<theme>/` mirrors the theme ids from `hypr/themes/*.sh`
+(`gruvbox`, `catppuccin`, `everforest`, `mono`, `nord`). The nine bundled
+wallpapers moved into `gruvbox/`; empty theme folders carry `.gitkeep` so git
+keeps them and `sync.sh` creates them live. `WallpaperSwitcher.qml` now opens on
+a theme chooser (same swatch rows as the theme switcher, reads `theme.sh list`,
+highlights the active theme), then lists png/jpg/jpeg from
+`~/.config/quickshell/wallpapers/<theme>/` in the old 2-column grid.
+Enter/click on a theme drills in; in the grid Esc/Backspace or the header
+"themes" action goes back; Enter/click applies and closes. `Wallpaper.qml`'s
+fallback moved to `wallpapers/gruvbox/rockman.png`. Live-only images that sat
+in the wallpaper root (`corpus hypercubus dali.jpg`, `Hunt,...png`) were moved
+into live `wallpapers/gruvbox/`, and the saved wallpaper path was updated to
+`wallpapers/gruvbox/wall.jpg`, so nothing disappeared from the picker; fresh
+installs only get the repo images.
+
+## D20 — GTK/Qt theming, Dolphin as file manager, tracked default apps
+
+Date: 2026-12-31
+Status: implemented
+
+Replaced the GTK-only file managers with a Qt one: removed `nautilus`,
+`thunar`, `thunar-volman`, `tumbler` and `xfdesktop` (plus the custom
+unowned `/usr/local/bin/ski` binary, desktop entry and icon), installed
+`dolphin`. `packages/runtime.packages` now includes `dolphin`,
+`plasma-integration` and `kcolorscheme`; `install.sh` no longer warns about a
+missing nautilus.
+
+`hypr/theme.sh` now renders GTK and Qt colors from the same palette as
+everything else (palettes gained `ACCENT_FG` for text on accent backgrounds):
+
+- Qt/KDE: writes `~/.local/share/color-schemes/Reckoner-<id>.colors`
+  (Window/View/Button/Selection/Tooltip/WM/Effects; per-theme scheme name so
+  `plasma-apply-colorscheme` actually re-applies on switch) and runs
+  `plasma-apply-colorscheme`. Live Qt apps read it via
+  `QT_QPA_PLATFORMTHEME=kde` (already in `hyprland.lua`).
+- GTK: writes `~/.config/gtk-3.0/colors.css` (84 `_breeze` vars consumed by
+  the existing Darkly/Breeze theme; previously Gruvbox-only) and
+  `~/.config/gtk-4.0/colors.css` (same vars plus libadwaita named colors like
+  `accent_bg_color`, `window_bg_color`, `headerbar_*`), creating `gtk.css`
+  import stubs only if absent. `gsettings` color-scheme set to `prefer-dark`
+  for libadwaita.
+- Writes are content-conditional so `sync.sh --dry-run` stays clean.
+
+Default applications moved into the repo as `mimeapps.list`, mirrored to
+`~/.config/mimeapps.list` by `sync.sh` and backed up by `install.sh`. Mapping:
+Dolphin for `inode/directory` and `application/zip`, Zen for web/html/pdf,
+Zed for text/markdown, feh for images, mpv for video, audacious for audio.
+
+## D21 — Theme-following Arch logo and per-theme wallpaper memory
+
+Date: 2027-01-01
+Status: implemented
+
+The bar Arch mark was an `Image` of `arch.svg` with a hardcoded gruvbox fill
+(`#78824b`). `Bar.qml` now draws the same SVG path with `QtQuick.Shapes`
+(`Shape`/`ShapePath`/`PathSvg`) filled with `bar.pal.accent`, so it recolors
+live with the active theme; `arch.svg` stays as an asset only.
+
+Per-theme wallpaper memory lives in
+`~/.local/state/narla-shell/wallpapers/<theme>` (one absolute path each).
+`hypr/theme.sh` on every apply captures the current
+`~/.local/state/narla-shell/wallpaper` path under the theme folder it belongs
+to, then switches to the new theme's remembered wallpaper (fallback:
+`wall.*`/`wallpaper.*` in `wallpapers/<theme>/`, then first image; no-op when
+the folder has no images, leaving the current wallpaper). `Wallpaper.qml` now
+watches its state file with a `FileView` (`watchChanges`/`reload`) instead of a
+one-shot `cat` at startup, so the wallpaper swaps live on theme change without
+touching the shell; picker writes still work through the existing `stateSave`
+process.
+
+## D22 — Wallpaper switcher opens on the current wallpaper's theme; Ctrl+F stars
+
+Date: 2027-01-01
+Status: implemented
+
+`WallpaperSwitcher.qml` no longer opens on the theme chooser: it derives the
+theme folder from `wallpaper.currentPath` (parent directory under
+`wallpapers/<theme>/`, fallback to the active theme from
+`~/.local/state/reckoner/theme`) once `theme.sh list` returns, and jumps
+straight into that folder's grid with the current image selected. The theme
+chooser is still reachable from the grid via the `themes` header action or
+Esc/Backspace (`esc themes`); Esc there closes.
+
+Ctrl+F in the grid stars/unstars the selected wallpaper. Starred paths are
+stored one per line in `~/.local/state/narla-shell/wallpaper-favorites`
+(loaded on open and start, saved like Launcher favourites), sorted before the
+rest of the folder alphabetically and marked with a ★ in the tile's corner.
+
+## D23 — Ctrl+D deletes the selected wallpaper in the switcher
+
+Date: 2027-01-01
+Status: implemented
+
+In the wallpaper grid, Ctrl+D calls `deleteSelected()`: it refuses paths outside
+the current theme's `wallpapers/<theme>/` directory, then runs a bash guard
+(`[ -f ] && [ ! -L ]` + prefix check) to `rm --` the file, so symlinks and
+anything outside the theme folder cannot be deleted. On success the tile is
+removed from the model, its star entry is dropped and persisted, selection
+stays on the nearest remaining tile, and if the deleted file was the current
+wallpaper the nearest remaining one is applied (or the bundled fallback if the
+folder is now empty). Ctrl+D ignores auto-repeat and is ignored while a delete
+is already running.
+
+## D24 — Zen chrome surfaces use accent-tinted (olive) colors, not neutral/cool greys
+
+Date: 2027-01-01
+Status: implemented
+
+The generated Zen userChrome mapped the sidebar/toolbox to ROW (`#1d2021`,
+cool dark) and the active tab to HOVER (`#3c3836`, neutral grey), so the
+sidebar read as blue-ish instead of following the accent. `theme.sh` now
+derives tinted chrome surfaces via CSS `color-mix` from the palette accent:
+sidebar/main chrome background = 18% accent + 82% BG, active tab/selected =
+32% accent + 68% BG, hover = 24% accent + 76% BG, input fields = 12% accent +
+88% ROW. It also writes `user_pref("zen.theme.accent-color", "<ACCENT>")` into
+each Zen profile's `user.js` (replacing the pref line) so Zen's own accent
+variable uses the theme accent instead of the default system `AccentColor`.
+Gecko reads these at startup, so restarts are still required; cache, sessions
+and `zen-themes.css` are untouched.
+
+## D25 — Zen chrome tint darkened
+
+Date: 2027-01-01
+Status: implemented
+
+D24's accent mixes (18%/32% over BG) were too light. `theme.sh` now mixes
+against the darker ROW slot at lower percentages: sidebar/main chrome 10%
+accent + 90% ROW, inputs 8%, hover 14%, active tab/selected 20% — e.g. gruvbox
+sidebar ≈ `#262a25` and active tab ≈ `#2f3429` (down from `#36382e`/`#424533`).
+Restart Zen to apply; cache/sessions untouched.
+
+## D26 — Fix theme-switch wallpaper being skipped with large wallpaper folders
+
+Date: 2027-01-01
+Status: implemented
+
+`theme.sh` runs under `set -euo pipefail`. The per-theme fallback picker used
+`find ... | sort | head -n 1`; with Nord's 551 wallpapers, `head` closed the
+pipe early, `sort` died with SIGPIPE, and the assignment aborted the script
+(exit 141) after writing `state/theme` but before the wallpaper step and the
+app reloads. So switching to Nord left the gruvbox wallpaper in place and the
+switcher opened the gruvbox folder. Replaced both `head -n 1` pipeline endings
+with `sed -n '1p'` (reads the whole stream, no SIGPIPE). Re-ran
+`theme.sh nord` → exit 0, `~/.local/state/narla-shell/wallpaper` now
+`.../nord/Abstract-Nord.png`, gruvbox memory preserved; mod+SHIFT+W opens the
+Nord folder.
+
+## D27 — Top-bar text: Reckoner palette colors only, white everywhere else
+
+Date: 2027-01-01
+Status: implemented
+
+`theme.sh` now writes `"id": "<theme id>"` into `theme.json` and `Theme.qml`
+exposes `themeId`. `Bar.qml` adds `barColor(c)` which returns `c` only when
+`pal.themeId === "gruvbox"` (Reckoner Default) and fixed white `#ffffff`
+otherwise. All bar text/icons pass their original palette color through
+`barColor()`; the logo (accent), hover backgrounds and the opaque bar bg are
+unchanged. Verified: Catppuccin bar crop has 94–95 pure-white pixels, gruvbox
+crop has 0 (uses original `pal.muted`/`pal.bright`/`pal.accent`/`pal.error`).

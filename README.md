@@ -23,7 +23,8 @@ A complete desktop shell built with Quickshell, made for Hyprland.
 
 - **Hyprland** — Lua config, Dwindle tiling, keybinds, window rules, media keys
 - **Quickshell** — gruvbox bar, right-edge panels (launcher, system menu, clipboard, calendar, wifi, audio, notifications, media, wallpaper switcher, theme switcher), wallpaper
-- **Themes** — gruvbox (default) and Catppuccin Mocha; switch with `SUPER + G` or `~/.config/hypr/theme.sh <name>` (palettes in `hypr/themes/`)
+- **Themes** — Reckoner Default (gruvbox), Catppuccin Mocha, Everforest, Nord, Mono; switch with `SUPER + G` or `~/.config/hypr/theme.sh <name>` (palettes in `hypr/themes/`; per-theme wallpapers in `~/.config/quickshell/wallpapers/<theme>/`). Themes also recolor kitty, starship, btop, fastfetch, Hyprland borders, the bar logo, GTK 3/4 apps (`gtk-3.0/4.0/colors.css`) and Qt/KDE apps via a generated KDE color scheme. Switching theme also restores that theme's last-used wallpaper
+- **Defaults** — Dolphin file manager, Zen browser, Zed editor, feh images, mpv video, audacious audio (tracked in `mimeapps.list`)
 - **Kitty** — Reckoner Default theme, 25% transparency, transparent TUI backgrounds
 - **btop** — Gruvbox config for terminal resource monitoring
 - **fastfetch** — mascot ASCII logo (custom half-block render) and system info
@@ -38,6 +39,7 @@ kitty/      Kitty config and theme
 starship/   Starship prompt config
 btop/       btop config
 fastfetch/  fastfetch config and ASCII mascot
+mimeapps.list  default applications (synced to ~/.config)
 systemd/    cliphist clipboard-history user service
 ```
 

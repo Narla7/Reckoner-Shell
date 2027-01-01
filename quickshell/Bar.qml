@@ -6,6 +6,7 @@ import Quickshell.Networking
 import Quickshell.Services.Mpris
 import QtQuick
 import QtQuick.Layouts
+import QtQuick.Shapes
 
 PanelWindow {
     id: bar
@@ -75,6 +76,15 @@ PanelWindow {
     }
 
     readonly property Theme pal: Theme {}
+
+    // bar text: Reckoner Default (gruvbox) keeps the original palette colors,
+    // every other theme uses fixed white
+    readonly property color barText: "#ffffff"
+    readonly property bool isReckoner: pal.themeId === "gruvbox"
+
+    function barColor(c) {
+        return bar.isReckoner ? c : bar.barText;
+    }
 
     anchors {
         top: true
@@ -385,16 +395,24 @@ PanelWindow {
                 radius: 4
                 color: logoMouse.containsMouse ? bar.pal.hover : "transparent"
 
-                // Real Arch Linux mark, loaded from arch.svg next to this file.
-                Image {
+                // Arch Linux mark (same path as arch.svg) tinted with the
+                // active theme accent so it follows theme switches live.
+                Shape {
                     anchors.centerIn: parent
-                    width: 17
-                    height: 17
-                    source: Qt.resolvedUrl("arch.svg")
-                    sourceSize: Qt.size(width * 2, height * 2)
-                    fillMode: Image.PreserveAspectFit
-                    mipmap: true
-                    smooth: true
+                    width: 24
+                    height: 24
+                    scale: 17 / 24
+                    transformOrigin: Item.Center
+                    antialiasing: true
+
+                    ShapePath {
+                        fillColor: bar.pal.accent
+                        strokeColor: "transparent"
+                        strokeWidth: 0
+                        PathSvg {
+                            path: "M11.39.605C10.376 3.092 9.764 4.72 8.635 7.132c.693.734 1.543 1.589 2.923 2.554-1.484-.61-2.496-1.224-3.252-1.86C6.86 10.842 4.596 15.138 0 23.395c3.612-2.085 6.412-3.37 9.021-3.862a6.61 6.61 0 01-.171-1.547l.003-.115c.058-2.315 1.261-4.095 2.687-3.973 1.426.12 2.534 2.096 2.478 4.409a6.52 6.52 0 01-.146 1.243c2.58.505 5.352 1.787 8.914 3.844-.702-1.293-1.33-2.459-1.929-3.57-.943-.73-1.926-1.682-3.933-2.713 1.38.359 2.367.772 3.137 1.234-6.09-11.334-6.582-12.84-8.67-17.74z"
+                        }
+                    }
                 }
 
                 MouseArea {
@@ -425,7 +443,7 @@ PanelWindow {
                         Text {
                             anchors.centerIn: parent
                             text: wsPill.modelData
-                            color: wsPill.focused ? bar.pal.bright : bar.pal.muted
+                            color: bar.barColor(wsPill.focused ? bar.pal.bright : bar.pal.muted)
                             font.family: bar.pal.font
                             font.pixelSize: 11
                             font.bold: wsPill.focused
@@ -460,7 +478,7 @@ PanelWindow {
                     Text {
                         anchors.verticalCenter: parent.verticalCenter
                         text: bar.mediaPlaying ? "⏸" : "⏵"
-                        color: bar.mediaPlaying ? bar.pal.accent : bar.pal.muted
+                        color: bar.barColor(bar.mediaPlaying ? bar.pal.accent : bar.pal.muted)
                         font.family: bar.pal.font
                         font.pixelSize: 11
                     }
@@ -470,7 +488,7 @@ PanelWindow {
                         width: Math.min(implicitWidth, 110)
                         elide: Text.ElideRight
                         text: bar.mediaPlayer ? (bar.mediaPlayer.trackTitle || "nothing is playing") : "nothing is playing"
-                        color: bar.pal.muted
+                        color: bar.barColor(bar.pal.muted)
                         font.family: bar.pal.font
                         font.pixelSize: 11
                     }
@@ -507,7 +525,7 @@ PanelWindow {
                 id: clockText
                 anchors.verticalCenter: parent.verticalCenter
                 text: Qt.formatDateTime(clock.date, "h:mm AP")
-                color: bar.pal.muted
+                color: bar.barColor(bar.pal.muted)
                 font.family: bar.pal.font
                 font.pixelSize: 12
                 font.bold: true
@@ -517,7 +535,7 @@ PanelWindow {
                 id: dateText
                 anchors.verticalCenter: parent.verticalCenter
                 text: Qt.formatDate(clock.date, "ddd, MMM d")
-                color: bar.pal.muted
+                color: bar.barColor(bar.pal.muted)
                 font.family: bar.pal.font
                 font.pixelSize: 11
 
@@ -551,7 +569,7 @@ PanelWindow {
                     anchors.centerIn: parent
                     visible: bar.batteryCharging
 
-                    property color tint: bar.pal.accent
+                    property color tint: bar.barColor(bar.pal.accent)
 
                     onTintChanged: requestPaint()
 
@@ -587,7 +605,7 @@ PanelWindow {
                     anchors.centerIn: parent
                     visible: bar.capsLock
                     text: "⇪"
-                    color: bar.pal.accent
+                    color: bar.barColor(bar.pal.accent)
                     font.family: bar.pal.font
                     font.pixelSize: 12
                     font.bold: true
@@ -611,9 +629,9 @@ PanelWindow {
                     Text {
                         anchors.verticalCenter: parent.verticalCenter
                         text: "⌖"
-                        color: bar.flowPhase === "idle" ? bar.pal.muted
+                        color: bar.barColor(bar.flowPhase === "idle" ? bar.pal.muted
                             : bar.flowPhase === "focus" ? bar.pal.muted
-                            : bar.pal.error
+                            : bar.pal.error)
                         font.family: bar.pal.font
                         font.pixelSize: 12
                         font.bold: bar.flowPhase !== "idle"
@@ -624,9 +642,9 @@ PanelWindow {
                         anchors.verticalCenter: parent.verticalCenter
                         text: Math.floor(Math.max(0, bar.flowSeconds) / 60) + ":"
                               + ("0" + (Math.max(0, bar.flowSeconds) % 60)).slice(-2)
-                        color: bar.flowPaused ? bar.pal.muted
+                        color: bar.barColor(bar.flowPaused ? bar.pal.muted
                             : bar.flowPhase === "focus" ? bar.pal.muted
-                            : bar.pal.error
+                            : bar.pal.error)
                         font.family: bar.pal.font
                         font.pixelSize: 11
                     }
@@ -665,7 +683,7 @@ PanelWindow {
                     height: 14
                     anchors.centerIn: parent
 
-                    property color tint: bar.shell.clipboardOpen ? bar.pal.accent : bar.pal.muted
+                    property color tint: bar.barColor(bar.shell.clipboardOpen ? bar.pal.accent : bar.pal.muted)
 
                     onTintChanged: requestPaint()
 
@@ -705,7 +723,7 @@ PanelWindow {
                     height: 14
                     anchors.centerIn: parent
 
-                    property color tint: bar.shell.notificationCenterOpen ? bar.pal.accent : bar.pal.muted
+                    property color tint: bar.barColor(bar.shell.notificationCenterOpen ? bar.pal.accent : bar.pal.muted)
 
                     onTintChanged: requestPaint()
 
@@ -770,7 +788,7 @@ PanelWindow {
                         height: 14
                         anchors.verticalCenter: parent.verticalCenter
 
-                        property color tint: bar.pal.muted
+                        property color tint: bar.barColor(bar.pal.muted)
 
                         onTintChanged: requestPaint()
 
@@ -794,7 +812,7 @@ PanelWindow {
                     Text {
                         anchors.verticalCenter: parent.verticalCenter
                         text: bar.ramPercent + "%"
-                        color: bar.pal.muted
+                        color: bar.barColor(bar.pal.muted)
                         font.family: bar.pal.font
                         font.pixelSize: 11
                     }
@@ -820,7 +838,7 @@ PanelWindow {
                         text: bar.wifiConnected
                             ? "wifi " + Math.round(bar.signalStrength * 100) + "%"
                             : "wifi off"
-                        color: bar.wifiConnected ? bar.pal.muted : bar.pal.muted
+                        color: bar.barColor(bar.pal.muted)
                         font.family: bar.pal.font
                         font.pixelSize: 11
                     }
@@ -853,7 +871,7 @@ PanelWindow {
                     Text {
                         anchors.verticalCenter: parent.verticalCenter
                         text: bar.volOk ? "vol " + bar.volPercent + "%" : "vol --"
-                        color: (bar.muted || !bar.volOk) ? bar.pal.muted : bar.pal.muted
+                        color: bar.barColor(bar.pal.muted)
                         font.family: bar.pal.font
                         font.pixelSize: 11
                     }

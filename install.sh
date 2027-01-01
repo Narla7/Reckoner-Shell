@@ -67,7 +67,7 @@ dest="${XDG_CONFIG_HOME:-$HOME/.config}"
 
 for f in sync.sh packages/runtime.packages hypr/hyprland.lua quickshell/shell.qml kitty/kitty.conf \
          starship/starship.toml btop/btop.conf fastfetch/config.jsonc \
-         fastfetch/ascii.txt \
+         fastfetch/ascii.txt mimeapps.list \
          systemd/user/cliphist.service; do
     [ -f "$REPO/$f" ] || die "not a rice checkout — missing $REPO/$f"
 done
@@ -202,6 +202,7 @@ backup_rel kitty
 backup_rel starship
 backup_rel btop
 backup_rel fastfetch
+backup_rel mimeapps.list
 if [ "$backed_up" -eq 1 ]; then
     say "backup dir: $backup"
 else
@@ -272,7 +273,7 @@ fi
 
 # Optional personal apps are deliberately not installed by Reckoner. Absence is
 # not fatal; the user installs and binds what they want.
-for app in zen-browser nautilus obsidian spotify zeditor opencode; do
+for app in zen-browser obsidian spotify zeditor opencode; do
     command -v "$app" >/dev/null 2>&1 ||
         warn "optional app '$app' is not installed (install it manually if wanted)"
 done

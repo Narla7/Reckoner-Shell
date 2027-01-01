@@ -77,9 +77,33 @@ and mark unverified work as unverified.
   `themes/theme.theme`, fastfetch mascot colors, `hypr/theme.lua` (borders, loaded by
   `hyprland.lua`) and the state files, then reloads kitty/Hyprland. `sync.sh`
   re-applies the active theme after mirroring. Theme picker: `ThemeSwitcher.qml`
-  (`mod+G`, IPC `bar theme`, system-menu "theme" entry). Generated live files
+  (`mod+G`, IPC `bar theme`, system-menu "theme" entry). The bar Arch logo is
+  drawn as a `Shape` tinted with `Theme.accent`. Top-bar text/icons use the
+  theme palette for Reckoner Default (`id == gruvbox`) and fixed white for every
+  other theme (`Bar.qml` `barColor()`). Generated live files
   (`kitty/current-theme.conf`, `btop/themes/theme.theme`, `hypr/theme.lua`) are
   intentionally absent from the repo.
+- Wallpapers: `quickshell/wallpapers/<theme>/` mirrors the theme ids
+  (`hypr/themes/*.sh`), synced to `~/.config/quickshell/wallpapers/<theme>/`;
+  the wallpaper switcher opens straight to the folder of the current wallpaper
+  and lists png/jpg/jpeg in it (`themes` header action / Esc opens the theme
+  chooser). Ctrl+F stars the selected wallpaper (pinned first with ★, stored in
+  `~/.local/state/narla-shell/wallpaper-favorites`); Ctrl+D deletes the selected
+  wallpaper file (regular files inside the current theme folder only; un-stars
+  it; applies the nearest remaining one if it was current). Live-only images
+  added there survive sync. Fallback image is
+  `wallpapers/gruvbox/rockman.png`. `hypr/theme.sh` remembers the current
+  wallpaper under `~/.local/state/narla-shell/wallpapers/<theme>` and on a
+  theme switch applies that theme's remembered wallpaper (fallback `wall.*`,
+  then first image; no-op if the folder is empty) by writing
+  `~/.local/state/narla-shell/wallpaper`, which `Wallpaper.qml` watches live.
+- GTK/Qt: `hypr/theme.sh` also renders `~/.local/share/color-schemes/Reckoner-<id>.colors`
+  and applies it with `plasma-apply-colorscheme` (Qt apps use
+  `QT_QPA_PLATFORMTHEME=kde`), plus `~/.config/gtk-{3.0,4.0}/colors.css` (`_breeze`
+  vars for the Darkly/Breeze theme + libadwaita `@define-color`s).
+- Default apps: `mimeapps.list` at the repo root is mirrored to
+  `~/.config/mimeapps.list` by `sync.sh` (Dolphin file manager, Zen browser, Zed,
+  feh images, mpv, audacious).
 - Starship: `starship/starship.toml`; fish loads it from live-only
   `~/.config/fish/config.fish`.
 

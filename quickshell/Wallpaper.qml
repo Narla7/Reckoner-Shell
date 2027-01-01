@@ -6,7 +6,7 @@ import QtQuick
 // Draws the selected wallpaper on the background layer of the focused screen.
 // The switcher panel changes `currentPath`; the choice is remembered under
 // ~/.local/state, so it survives shell restarts. With no saved choice this
-// keeps the old behaviour: ~/Downloads/rockman.png, then the bundled copy.
+// keeps the old behaviour: ~/Downloads/rockman.png, then the bundled gruvbox copy.
 PanelWindow {
     id: wallpaper
 
@@ -18,7 +18,7 @@ PanelWindow {
 
     // Prefer the user's Downloads copy; the identical bundled image is a fallback.
     readonly property url localImage: "file://" + Quickshell.env("HOME") + "/Downloads/rockman.png"
-    readonly property url fallbackImage: Qt.resolvedUrl("wallpapers/rockman.png")
+    readonly property url fallbackImage: Qt.resolvedUrl("wallpapers/gruvbox/rockman.png")
 
     property string currentPath: ""
     property bool usingFallback: false
@@ -43,23 +43,26 @@ PanelWindow {
         stateSave.running = true;
     }
 
-    Component.onCompleted: stateLoad.running = true
-
-    // saved choice: one absolute path per file
-    Process {
-        id: stateLoad
-        command: ["cat", wallpaper.stateFile]
-        stdout: SplitParser {
-            onRead: line => {
-                var path = line.trim();
-                if (path.length > 0) {
-                    // a saved choice beats the Downloads/fallback default,
-                    // even if the default errored first (async race)
-                    wallpaper.usingFallback = false;
-                    wallpaper.currentPath = path;
-                }
-            }
+    function syncState() {
+        var path = stateWatch.text().trim();
+        if (path.length > 0) {
+            // a saved choice beats the Downloads/fallback default, even if
+            // the default errored first (async race)
+            wallpaper.usingFallback = false;
+            wallpaper.currentPath = path;
         }
+    }
+
+    // saved choice: one absolute path per file; watched so theme.sh can swap
+    // to the theme's last-used wallpaper live
+    FileView {
+        id: stateWatch
+        path: wallpaper.stateFile
+        watchChanges: true
+        printErrors: false
+        onFileChanged: reload()
+        onLoaded: wallpaper.syncState()
+        onTextChanged: wallpaper.syncState()
     }
 
     Process {

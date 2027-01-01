@@ -155,3 +155,57 @@ Standalone Rust + GPUI app; now lives at `~/Projects/daw` (moved out of `rice`),
 | kitty / starship config parse | done | `kitty --class theme-selftest /bin/true` exit 0, no config errors; `TERM=xterm-256color starship prompt` exit 0, no stderr; btop theme not opened live (applies on next btop launch) |
 | Flowstate ANSI palette | done (visual UNVERIFIED) | hardcoded miasma RGBs → ANSI indexes 8/9/11; `bash -n` ok; copied to `~/Projects/flowstate/flowstate.sh`, `cmp` identical; clock not visually re-run |
 | ThemeSwitcher keyboard/click delivery | UNVERIFIED | no input injection on host; IPC open/close and live recolor verified by screenshots |
+
+## Theme wallpapers (2026-12-31)
+
+| Task | Status | Evidence |
+|---|---|---|
+| Per-theme wallpaper folders (repo + live) | done | `quickshell/wallpapers/{gruvbox,catppuccin,everforest,mono,nord}/`; 9 bundled images moved to `gruvbox/`, `.gitkeep` in the 4 empty dirs; `./sync.sh`; live dirs match repo plus 2 live-only images migrated into live `gruvbox/`; `diff -r quickshell ~/.config/quickshell` shows only those live-only extras (+ pre-existing root png) |
+| Two-step WallpaperSwitcher | done (keyboard/click delivery UNVERIFIED) | `qs ipc call bar wallpaper` grim shows theme chooser with 5 rows, swatches, hint `up/down select · enter choose · esc close`; temporary auto-choose test (reverted) showed grid title `wallpaper · reckoner default`, `themes` header action, 11 gruvbox thumbnails (9 repo + 2 live-only), hint `arrows select · enter apply · esc back`; `qs log` no QML errors; `find ~/.config/quickshell/wallpapers/gruvbox` lists the same images |
+| Saved wallpaper path migration | done | `~/.local/state/narla-shell/wallpaper` → `.../wallpapers/gruvbox/wall.jpg`; `Wallpaper.qml` fallback → `wallpapers/gruvbox/rockman.png`; quickshell restarted (`pkill -x quickshell; qs -d`), wallpaper still renders (grim), `qs log` only the pre-existing Downloads fallback warning |
+
+## GTK/Qt theming + default apps (2026-12-31)
+
+| Task | Status | Evidence |
+|---|---|---|
+| Swap GTK file managers for Dolphin | done | `sudo pacman -Rns nautilus` (removed nautilus + deps), `sudo pacman -Rns thunar thunar-volman tumbler xfdesktop`, `sudo pacman -S dolphin` (26.12.0); `rm /usr/local/bin/ski` + desktop/icon; `command -v dolphin` present, `nautilus`/`thunar`/`ski` absent |
+| theme.sh GTK + Qt rendering | done | `bash -n hypr/theme.sh`; `theme.sh nord` → `kdeglobals ColorScheme=Reckoner-nord`, Selection BackgroundNormal `136,192,208`; gtk3/4 `colors.css` bg `#2e3440`, accent `#88c0d0`, libadwaita vars in gtk-4.0; Dolphin window screenshot in Nord palette; `theme.sh gruvbox` → `ColorScheme=Reckoner-gruvbox`, Selection `120,130,75`, gtk accent `#78824b`; `plasma-apply-colorscheme --list-schemes` shows `Reckoner-gruvbox (current)` and `Reckoner-nord`; `./sync.sh --dry-run` clean; `./install.sh --dry-run` exit 0 |
+| Tracked default applications | done | New repo `mimeapps.list`; `sync.sh` mirrors it to `~/.config/mimeapps.list`; `install.sh` sanity/backup updated; `xdg-mime query default` → inode/directory `org.kde.dolphin.desktop`, zip `org.kde.dolphin.desktop`, image/png/jpeg/webp `feh.desktop`, text/plain+markdown `dev.zed.Zed.desktop`, pdf+http/https `zen.desktop`, video/mp4 `mpv.desktop`, audio/mpeg `audacious.desktop`; gsettings color-scheme `prefer-dark` |
+| Launcher sees Dolphin and searches "files" | done | `pkill -x qs; qs -d` restarted Quickshell after the package swap so `DesktopEntries.applications` rescanned (it is read once at shell start); `qs ipc call bar launcher` grim shows the app list; `Launcher.qml` `matches()` now also searches `genericName`/`keywords`/`comment`, so "files" / "file manager" find Dolphin; `qs log` no QML errors; `./sync.sh --dry-run` clean |
+
+## Theme logo + per-theme wallpaper (2027-01-01)
+
+| Task | Status | Evidence |
+|---|---|---|
+| Arch logo follows theme accent | done | `Bar.qml` uses `QtQuick.Shapes` `PathSvg` with `fillColor: bar.pal.accent` (same path as `arch.svg`); after `./sync.sh`, `qs log` no QML errors; `grim -g "0,0 120x30"` crop shows the logo in Catppuccin mauve accent; visible color changed with theme |
+| Per-theme wallpaper memory + live apply | done | `theme.sh` writes `~/.local/state/narla-shell/wallpapers/<theme>`; roundtrip Catppuccin (`degirled.png`) → gruvbox (`wall.jpg`) → Catppuccin restored `degirled.png`; memory now holds `catppuccin=degirled.png`, `gruvbox=wall.jpg`; `grim -g "1150,0 300x25"` bar-background crop identical after roundtrip (`cmp` OK) and different between gruvbox/catppuccin; `qs log` no QML errors (Wallpaper.qml `FileView` watcher) |
+
+## Wallpaper switcher direct open + stars (2027-01-01)
+
+| Task | Status | Evidence |
+|---|---|---|
+| Open current wallpaper's theme folder directly | done | `qs ipc call bar wallpaper` with current wallpaper `catppuccin/flowering-rain.png` opened title `wallpaper · catppuccin mocha` grid scrolled to `flowering-rain`; after switching to gruvbox with `gruvbox/wall.jpg` opened `wallpaper · reckoner default` grid with `wall` current border; `themes` header action + hint `esc themes` retained; `qs log` no QML errors |
+| Ctrl+F stars with persistence | done (keypress itself UNVERIFIED) | seeded `~/.local/state/narla-shell/wallpaper-favorites` with `gruvbox/kiddae.jpg` and `gruvbox/wall.jpg`; reopened panel → both pinned first at top with ★ glyphs (kiddae selected, wall current); `favLoad`/`favSave` mirror Launcher favourites (one path per line, loaded on `open`); test file removed afterwards; no input injection on host for a physical Ctrl+F |
+
+| Star badge visibility + trailing newline | done | Root cause: the ★ was drawn in accent color directly over the tile image (olive accent on dark gruvbox wallpapers was invisible) and `favSave` wrote no trailing newline so the last line could be missed on reload. Fixed: star now sits in an opaque `pal.bg` badge with accent border and `pal.bright` star; `favSave` writes `printf '%s\n'`; existing file normalized; reopened panel shows 3 starred wallpapers (flower, kiddae, wall) pinned first with visible badges (`grim` crop verified); `qs log` clean |
+
+## Wallpaper delete (2027-01-01)
+
+| Task | Status | Evidence |
+|---|---|---|
+| Ctrl+D deletes selected wallpaper (guarded) | done (keypress itself UNVERIFIED) | `WallpaperSwitcher.qml` guard script tested manually: temp file inside `gruvbox/` removed (exit 0), file outside exit 2 kept, symlink inside exit 2 kept; test files cleaned up; remove-from-favourites + nearest-selection/current-replacement logic wired in `deleteProc.onExited`; hint fits (`arrows select · enter apply · ctrl+f star · ctrl+d del · esc themes`, grim crop checked); `qs log` no QML errors; `./sync.sh --dry-run` clean |
+
+## Zen acctint fix (2027-01-01)
+
+| Task | Status | Evidence |
+|---|---|---|
+| Zen chrome follows accent instead of neutral/cool grey | done (visual UNVERIFIED until Zen restart) | User screenshot colors sampled: sidebar `#1d2021` (ROW) + active tab `#3c3836` (HOVER); `theme.sh` now emits `color-mix` accent tints (18% sidebar, 32% selected, 24% hover, 12% inputs) and sets `zen.theme.accent-color` in `user.js`; sync regenerated `userChrome.css` (`--zen-navigator-toolbox-background: color-mix(in srgb, #78824b 18%, #282828 82%)`, `--tab-background-color-selected: ... 32% ...`); `user.js` now has stylesheets + accent prefs; `./sync.sh --dry-run` clean; running Zen not restarted (cache untouched) |
+| Zen tint darker | done (visual UNVERIFIED until Zen restart) | dark mixes in `theme.sh` → generated `--zen-navigator-toolbox-background: color-mix(in srgb, #78824b 10%, #1d2021 90%)`, `--tab-background-color-selected: ... 20% ...`; `./sync.sh --dry-run` clean; Zen not restarted |
+
+| Nord theme switch now applies its wallpaper | done | Root cause: `find | sort | head -n 1` exit 141 (SIGPIPE) under `set -o pipefail` aborted `theme.sh` before the wallpaper step. Fixed with `sed -n '1p'`; `theme.sh nord` exit 0; state → `nord/Abstract-Nord.png`; `qs ipc call bar wallpaper` grim shows Nord grid with `Abstract-Nord` selected; active theme nord |
+
+| Top bar text/icons fixed white for all themes | done | `Bar.qml` adds `bar.barText: "#ffffff"` and uses it for all bar text + Canvas icon tints (workspaces, media, clock/date, battery/caps/flowstate, clipboard, bell, ram, wifi, vol); logo still `pal.accent`, hover backgrounds/opaque bg still theme; `./sync.sh`; `qs log` no QML errors; grim crop `0,0 1920x30` in Nord contains `#ffffff` pixels (was Nord `#81a1c1`/`#eceff4`) |
+
+| Wallpaper switcher stays open after applying | done | `WallpaperSwitcher.qml` `applyIndex()` no longer calls `closeAllBut("")`; Enter/click applies the wallpaper and leaves the panel open (current-item border updates via `isCurrent`); Esc goes back to themes, another Esc / mod+SHIFT+W closes; `qs log` no QML errors |
+
+| Top bar white except Reckoner Default | done | `theme.json` gains `"id"`, `Theme.qml` `themeId`, `Bar.qml` `barColor()` returns original palette colors only for `gruvbox`, white otherwise; grim bar crops: catppuccin 94–95 `#ffffff` pixels, gruvbox 0; roundtrip cat→gruvbox→cat restored theme and wallpaper via per-theme memory; `qs log` no QML errors |
