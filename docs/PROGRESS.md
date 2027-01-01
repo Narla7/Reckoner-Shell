@@ -209,3 +209,5 @@ Standalone Rust + GPUI app; now lives at `~/Projects/daw` (moved out of `rice`),
 | Wallpaper switcher stays open after applying | done | `WallpaperSwitcher.qml` `applyIndex()` no longer calls `closeAllBut("")`; Enter/click applies the wallpaper and leaves the panel open (current-item border updates via `isCurrent`); Esc goes back to themes, another Esc / mod+SHIFT+W closes; `qs log` no QML errors |
 
 | Top bar white except Reckoner Default | done | `theme.json` gains `"id"`, `Theme.qml` `themeId`, `Bar.qml` `barColor()` returns original palette colors only for `gruvbox`, white otherwise; grim bar crops: catppuccin 94–95 `#ffffff` pixels, gruvbox 0; roundtrip cat→gruvbox→cat restored theme and wallpaper via per-theme memory; `qs log` no QML errors |
+
+| Nord window outline darker | done | `nord.sh` `HYPR_ACTIVE=#81a1c1`, `HYPR_ACTIVE_ALT=#5e81ac`; `theme.sh` uses optional HYPR_* vars for `theme.lua`; `./sync.sh`; `hyprctl getoption general:col.active_border` → `ff81a1c1 ff5e81ac 34deg`; shell accent still `#88c0d0` |

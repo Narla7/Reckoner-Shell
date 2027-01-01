@@ -446,3 +446,13 @@ otherwise. All bar text/icons pass their original palette color through
 `barColor()`; the logo (accent), hover backgrounds and the opaque bar bg are
 unchanged. Verified: Catppuccin bar crop has 94–95 pure-white pixels, gruvbox
 crop has 0 (uses original `pal.muted`/`pal.bright`/`pal.accent`/`pal.error`).
+
+## D28 — Nord window outline uses darker frost blues
+
+Date: 2027-01-01
+Status: implemented
+
+`theme.sh` now honors optional `HYPR_ACTIVE`/`HYPR_ACTIVE_ALT` per palette for
+the Hyprland active border (fallback `ACCENT`/`ACCENT_DIM`). `nord.sh` sets
+them to nord9 `#81a1c1` and nord10 `#5e81ac` instead of the lighter nord8
+`#88c0d0`, leaving the shell/GTK/Zen accent unchanged.

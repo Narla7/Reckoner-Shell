@@ -16,6 +16,9 @@ HOT="#bf616a"
 
 # hyprland borders
 ACCENT_DIM="#5e81ac"
+# window outline: a bit darker than the shell accent
+HYPR_ACTIVE="#81a1c1"
+HYPR_ACTIVE_ALT="#5e81ac"
 BORDER_INACTIVE="#434c5e"
 BG_INACTIVE="#272c36"
 
