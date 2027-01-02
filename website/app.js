@@ -6,6 +6,88 @@
   const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+  /* Site themes: keep the page palette and hero preview in step with the desktop. */
+  const THEME_KEY = "reckoner-site-theme";
+  const themeData = {
+    gruvbox: {
+      name: "Reckoner Default",
+      shot: "assets/themes/gruvbox.webp",
+      alt: "Reckoner desktop in the Reckoner Default theme with the theme switcher panel open over the rockman wallpaper",
+      bg: "#1d2021"
+    },
+    catppuccin: {
+      name: "Catppuccin Mocha",
+      shot: "assets/themes/catppuccin.webp",
+      alt: "Reckoner desktop in the Catppuccin Mocha theme with the theme switcher panel open over the wanderer wallpaper",
+      bg: "#181825"
+    },
+    everforest: {
+      name: "Everforest",
+      shot: "assets/themes/everforest.webp",
+      alt: "Reckoner desktop in the Everforest theme with the theme switcher panel open over a foggy forest wallpaper",
+      bg: "#232a2e"
+    },
+    nord: {
+      name: "Nord",
+      shot: "assets/themes/nord.webp",
+      alt: "Reckoner desktop in the Nord theme with the theme switcher panel open over snowy blue mountains",
+      bg: "#272c36"
+    },
+    mono: {
+      name: "Mono",
+      shot: "assets/themes/mono.webp",
+      alt: "Reckoner desktop in the Mono theme with the theme switcher panel open over a dark illustrated wallpaper",
+      bg: "#101010"
+    }
+  };
+  const themeOrder = Object.keys(themeData);
+  const themeButtons = $$("[data-theme-set]");
+  const heroShot = $("#hero-shot");
+  const heroShotLink = $("#hero-shot-link");
+  const heroThemeNum = $("#hero-theme-num");
+  const heroThemeName = $("#hero-theme-name");
+  const themeStatus = $("#theme-status");
+  const themeColor = $('meta[name="theme-color"]');
+
+  const setTheme = (id, { persist = true, announce = true } = {}) => {
+    const data = themeData[id];
+    if (!data) return;
+    document.documentElement.dataset.theme = id;
+    themeButtons.forEach((button) => {
+      button.setAttribute("aria-pressed", String(button.dataset.themeSet === id));
+    });
+    if (heroShot) {
+      heroShot.src = data.shot;
+      heroShot.alt = data.alt;
+    }
+    if (heroShotLink) {
+      heroShotLink.href = data.shot;
+      heroShotLink.setAttribute("aria-label", `Open the ${data.name} theme screenshot full size`);
+    }
+    if (heroThemeNum) heroThemeNum.textContent = String(themeOrder.indexOf(id) + 1).padStart(2, "0");
+    if (heroThemeName) heroThemeName.textContent = data.name;
+    if (themeColor) themeColor.setAttribute("content", data.bg);
+    if (themeStatus && announce) themeStatus.textContent = `Theme: ${data.name}`;
+    if (persist) {
+      try { localStorage.setItem(THEME_KEY, id); } catch { /* private mode */ }
+    }
+  };
+
+  const initialTheme = themeData[document.documentElement.dataset.theme] ? document.documentElement.dataset.theme : "gruvbox";
+  setTheme(initialTheme, { persist: false, announce: false });
+  themeButtons.forEach((button) => {
+    button.addEventListener("click", () => setTheme(button.dataset.themeSet));
+  });
+
+  const warmThemes = () => {
+    themeOrder.forEach((id) => {
+      const cached = new Image();
+      cached.src = themeData[id].shot;
+    });
+  };
+  if ("requestIdleCallback" in window) window.requestIdleCallback(warmThemes, { timeout: 3000 });
+  else window.setTimeout(warmThemes, 1200);
+
   /* CMatrix-inspired rain. Decorative, capped at 12 fps. */
   const matrix = $("#matrix-rain");
   const context = matrix?.getContext("2d", { alpha: true });
@@ -18,6 +100,18 @@
     let drops = [];
     let lastFrame = 0;
     let resizeFrame = 0;
+    let matrixTheme = "";
+    let matrixHead = "#ebdbb2";
+    let matrixTrail = "#a9b665";
+
+    const syncMatrixColors = () => {
+      const current = document.documentElement.dataset.theme || "gruvbox";
+      if (current === matrixTheme) return;
+      matrixTheme = current;
+      const styles = getComputedStyle(document.documentElement);
+      matrixHead = styles.getPropertyValue("--matrix-head").trim() || matrixHead;
+      matrixTrail = styles.getPropertyValue("--matrix-trail").trim() || matrixTrail;
+    };
 
     const glyph = () => glyphs[Math.floor(Math.random() * glyphs.length)];
     const resetDrop = (initial = false) => ({
@@ -27,6 +121,7 @@
     });
 
     const paint = (advance) => {
+      syncMatrixColors();
       context.clearRect(0, 0, width, height);
       context.font = `${fontSize}px "JetBrains Mono", monospace`;
       context.textBaseline = "top";
@@ -36,15 +131,15 @@
           const y = (drop.head - trail) * cell;
           if (y < -cell || y > height) continue;
           const fade = 1 - trail / drop.length;
-          context.fillStyle = trail === 0
-            ? "rgba(235, 219, 178, .9)"
-            : `rgba(169, 182, 101, ${(fade * .65).toFixed(3)})`;
+          context.globalAlpha = trail === 0 ? .9 : fade * .65;
+          context.fillStyle = trail === 0 ? matrixHead : matrixTrail;
           context.fillText(glyph(), column * cell + (column % 3) * 2, y);
         }
         if (!advance) return;
         drop.head += drop.speed;
         if ((drop.head - drop.length) * cell > height + cell) Object.assign(drop, resetDrop());
       });
+      context.globalAlpha = 1;
     };
 
     const resize = () => {
@@ -106,6 +201,8 @@
   const indexLabel = $("#screen-index");
   const panel = $("#screen-panel");
   const viewer = $(".viewer");
+  const totalLabel = $("#screen-total");
+  if (totalLabel) totalLabel.textContent = String(tabs.length).padStart(2, "0");
   let galleryRequest = 0;
 
   const selectTab = (tab, focus = false) => {
@@ -341,9 +438,10 @@
 
     const actionFor = (target) => {
       if (target.dataset.cursor) return target.dataset.cursor;
-      if (target.matches(".viewer-link, .screenshot-shell > a")) return "OPEN";
+      if (target.matches(".viewer-link, .screenshot-shell > a, .github-banner, .nav-github, .btn-primary")) return "OPEN";
       if (target.matches(".copy")) return "COPY";
       if (target.matches(".tab")) return "SELECT";
+      if (target.matches(".theme-chip, .theme-card")) return "APPLY";
       return "GO";
     };
 

@@ -1,25 +1,33 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="gruvbox">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Reckoner / Hyprland shell</title>
-<meta name="description" content="A Quickshell desktop for Hyprland. Twelve panels, one Lua config, Arch Linux.">
-<meta name="theme-color" content="#121110">
+<meta name="description" content="A Quickshell desktop for Hyprland. Thirteen panels, five live themes, one Lua config, Arch Linux.">
+<meta name="theme-color" content="#1d2021">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Reckoner / Hyprland shell">
-<meta property="og:description" content="Twelve panels. One Lua config. Arch Linux.">
+<meta property="og:description" content="Thirteen panels. Five themes. One Lua config. Arch Linux.">
 <meta property="og:image" content="assets/og.png">
 <meta property="og:site_name" content="Reckoner">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Reckoner / Hyprland shell">
-<meta name="twitter:description" content="Twelve panels. One Lua config. Arch Linux.">
+<meta name="twitter:description" content="Thirteen panels. Five themes. One Lua config. Arch Linux.">
 <meta name="twitter:image" content="assets/og.png">
 <link rel="icon" href="assets/arch.svg" type="image/svg+xml">
 <link rel="preload" href="assets/fonts/JetBrainsMono-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/JetBrainsMono-ExtraBold.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="assets/screens/media.webp" as="image" type="image/webp">
-<script>document.documentElement.classList.add("js")</script>
+<link rel="preload" href="assets/themes/gruvbox.webp" as="image" type="image/webp">
+<script>
+  document.documentElement.classList.add("js");
+  try {
+    var savedTheme = localStorage.getItem("reckoner-site-theme");
+    if (savedTheme && ["gruvbox", "catppuccin", "everforest", "nord", "mono"].indexOf(savedTheme) >= 0) {
+      document.documentElement.dataset.theme = savedTheme;
+    }
+  } catch (error) {}
+</script>
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -29,6 +37,9 @@
 <svg class="sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
   <symbol id="i-arch" viewBox="0 0 24 24">
     <path fill="currentColor" d="M11.39.605C10.376 3.092 9.764 4.72 8.635 7.132c.693.734 1.543 1.589 2.923 2.554-1.484-.61-2.496-1.224-3.252-1.86C6.86 10.842 4.596 15.138 0 23.395c3.612-2.085 6.412-3.37 9.021-3.862a6.61 6.61 0 01-.171-1.547l.003-.115c.058-2.315 1.261-4.095 2.687-3.973 1.426.12 2.534 2.096 2.478 4.409a6.52 6.52 0 01-.146 1.243c2.58.505 5.352 1.787 8.914 3.844-.702-1.293-1.33-2.459-1.929-3.57-.943-.73-1.926-1.682-3.933-2.713 1.38.359 2.367.772 3.137 1.234-6.09-11.334-6.582-12.84-8.67-17.74z"/>
+  </symbol>
+  <symbol id="i-github" viewBox="0 0 16 16">
+    <path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/>
   </symbol>
 </svg>
 
@@ -40,14 +51,22 @@
       <span class="brand-name">reckoner</span>
       <span class="badge">v1.0.0</span>
     </a>
-    <nav class="nav" aria-label="Main">
-      <a href="#screens">Panels</a>
-      <a href="#shell">Shell</a>
-      <a href="#install">Install</a>
-      <a class="nav-out" href="https://github.com/Narla7/Reckoner-Shell" target="_blank" rel="noreferrer">GitHub&nbsp;↗</a>
-    </nav>
+    <div class="header-tools">
+      <nav class="nav" aria-label="Main">
+        <a href="#screens">Panels</a>
+        <a href="#themes">Themes</a>
+        <a href="#shell">Shell</a>
+        <a href="#install">Install</a>
+        <a class="nav-github" href="https://github.com/Narla7/Reckoner-Shell" target="_blank" rel="noreferrer">
+          <svg class="nav-github-icon" aria-hidden="true"><use href="#i-github"/></svg>
+          <span>GitHub</span><span aria-hidden="true">↗</span>
+        </a>
+      </nav>
+    </div>
   </div>
 </header>
+
+<p class="sr-only" id="theme-status" role="status" aria-live="polite"></p>
 
 <main id="main">
 
@@ -60,7 +79,10 @@
           <h1 class="glitch-text">Reckoner</h1>
           <p class="tagline">The only shell that truly <br>gets out of your way.</p>
           <div class="actions">
-            <a class="btn btn-primary" href="#screens"><span>View panels</span><span aria-hidden="true">↘</span></a>
+            <a class="btn btn-primary" href="https://github.com/Narla7/Reckoner-Shell" target="_blank" rel="noreferrer">
+              <span><svg class="btn-icon" aria-hidden="true"><use href="#i-github"/></svg>GitHub</span><span aria-hidden="true">↗</span>
+            </a>
+            <a class="btn" href="#screens"><span>View panels</span><span aria-hidden="true">↘</span></a>
             <a class="btn" href="#install"><span>Install</span><span aria-hidden="true">→</span></a>
           </div>
           <p class="release-note"><span class="dot" aria-hidden="true"></span>v1.0.0 / stable</p>
@@ -74,22 +96,22 @@
             <div><dt>config</dt><dd>Lua</dd></div>
             <div><dt>license</dt><dd>MIT</dd></div>
           </dl>
-          <a class="facts-link" href="https://github.com/Narla7/Reckoner-Shell" target="_blank" rel="noreferrer">Source&nbsp;↗</a>
+          <a class="facts-link" href="https://github.com/Narla7/Reckoner-Shell" target="_blank" rel="noreferrer">GitHub source&nbsp;↗</a>
         </aside>
       </div>
 
       <figure class="hero-figure desktop-figure" data-reveal>
         <div class="figure-bar" aria-hidden="true">
           <span><b>▴</b> reckoner</span>
-          <span>MprisPanel.qml</span>
+          <span>ThemeSwitcher.qml</span>
           <span>1920 × 1080</span>
         </div>
         <div class="screenshot-shell">
-          <a href="assets/screens/media.webp" target="_blank" rel="noreferrer" aria-label="Open the media panel screenshot full size">
-            <img src="assets/screens/media.webp" alt="Reckoner desktop with the media panel open beside the rockman wallpaper" width="1600" height="900" fetchpriority="high" decoding="async">
+          <a id="hero-shot-link" href="assets/themes/gruvbox.webp" target="_blank" rel="noreferrer" aria-label="Open the Reckoner Default theme screenshot full size">
+            <img id="hero-shot" src="assets/themes/gruvbox.webp" alt="Reckoner desktop in the Reckoner Default theme with the theme switcher panel open over the rockman wallpaper" width="1600" height="900" fetchpriority="high" decoding="async">
           </a>
         </div>
-        <figcaption><span><b>05</b> / media</span><span>Actual session&nbsp;↗</span></figcaption>
+        <figcaption><span><b id="hero-theme-num">01</b> / <span id="hero-theme-name">Reckoner Default</span></span><span>Actual session&nbsp;↗</span></figcaption>
       </figure>
     </div>
   </section>
@@ -101,7 +123,7 @@
           <p class="kicker"><span>01</span> / panels</p>
           <h2 class="glitch-text">Every panel.</h2>
         </div>
-        <p class="section-lede">12 views. One shell. <br>Real screenshots.</p>
+        <p class="section-lede">13 views. One shell. <br>Real screenshots.</p>
       </div>
 
       <div class="gallery" data-reveal>
@@ -180,13 +202,19 @@
               data-alt="Reckoner wallpaper switcher panel with a grid of wallpaper thumbnails and rockman selected">
               <span class="tab-num">12</span><span class="tab-label">Wallpaper</span>
             </button>
+            <button class="tab" id="tab-theme-switcher" role="tab" aria-selected="false" aria-controls="screen-panel" tabindex="-1"
+              data-src="assets/themes/gruvbox.webp" data-file="ThemeSwitcher.qml"
+              data-name="Theme switcher" data-desc="Five themes. Apply live. Super + G."
+              data-alt="Reckoner theme switcher panel listing Catppuccin Mocha, Everforest, Reckoner Default, Mono, and Nord over the rockman wallpaper">
+              <span class="tab-num">13</span><span class="tab-label">Theme switcher</span>
+            </button>
           </div>
         </div>
 
         <figure class="viewer" id="screen-panel" role="tabpanel" aria-labelledby="tab-app-launcher">
           <div class="viewer-top" aria-hidden="true">
             <span id="screen-file">Launcher.qml</span>
-            <span><b id="screen-index">01</b> / 12</span>
+            <span><b id="screen-index">01</b> / <span id="screen-total">13</span></span>
           </div>
           <div class="viewer-screen">
             <a class="viewer-link" id="screen-link" href="assets/screens/app-launcher.webp" target="_blank" rel="noreferrer" aria-label="Open the App launcher screenshot full size">
@@ -209,11 +237,168 @@
     </div>
   </section>
 
+  <section class="section" id="themes">
+    <div class="wrap">
+      <div class="section-head" data-reveal>
+        <div>
+          <p class="kicker"><span>02</span> / themes</p>
+          <h2 class="glitch-text">Five themes. One switch.</h2>
+        </div>
+        <p class="section-lede">The desktop recolors live. <br>This page follows.</p>
+      </div>
+
+      <div class="theme-controls" data-reveal>
+        <p class="theme-controls-title">Theme switcher <span>pick a swatch or a card</span></p>
+        <div class="theme-switch" role="group" aria-label="Site theme">
+          <button class="theme-chip" type="button" data-theme-set="gruvbox" aria-pressed="true" aria-label="Reckoner Default theme" title="Reckoner Default">
+            <span class="chip-dot" style="--sw-bg:#282828;--sw-accent:#78824b;--sw-ink:#ebdbb2;--sw-hover:#3c3836" aria-hidden="true"></span><span class="theme-chip-name">Reckoner Default</span>
+          </button>
+          <button class="theme-chip" type="button" data-theme-set="catppuccin" aria-pressed="false" aria-label="Catppuccin Mocha theme" title="Catppuccin Mocha">
+            <span class="chip-dot" style="--sw-bg:#1e1e2e;--sw-accent:#cba6f7;--sw-ink:#cdd6f4;--sw-hover:#313244" aria-hidden="true"></span><span class="theme-chip-name">Catppuccin</span>
+          </button>
+          <button class="theme-chip" type="button" data-theme-set="everforest" aria-pressed="false" aria-label="Everforest theme" title="Everforest">
+            <span class="chip-dot" style="--sw-bg:#2d353b;--sw-accent:#a7c080;--sw-ink:#d3c6aa;--sw-hover:#3d484d" aria-hidden="true"></span><span class="theme-chip-name">Everforest</span>
+          </button>
+          <button class="theme-chip" type="button" data-theme-set="nord" aria-pressed="false" aria-label="Nord theme" title="Nord">
+            <span class="chip-dot" style="--sw-bg:#2e3440;--sw-accent:#88c0d0;--sw-ink:#d8dee9;--sw-hover:#3b4252" aria-hidden="true"></span><span class="theme-chip-name">Nord</span>
+          </button>
+          <button class="theme-chip" type="button" data-theme-set="mono" aria-pressed="false" aria-label="Mono theme" title="Mono">
+            <span class="chip-dot" style="--sw-bg:#171717;--sw-accent:#b8b8b8;--sw-ink:#d6d6d6;--sw-hover:#242424" aria-hidden="true"></span><span class="theme-chip-name">Mono</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="theme-grid" data-reveal>
+        <button class="theme-card" type="button" data-theme-set="gruvbox" aria-pressed="true" aria-label="Apply Reckoner Default theme to this page">
+          <span class="theme-shot">
+            <img src="assets/themes/gruvbox.webp" alt="Reckoner desktop in the Reckoner Default theme with the theme switcher panel open over the rockman wallpaper" width="1600" height="900" loading="lazy" decoding="async">
+          </span>
+          <span class="theme-body">
+            <span class="theme-head">
+              <span class="theme-name">Reckoner Default</span>
+              <span class="theme-id">gruvbox</span>
+            </span>
+            <span class="theme-desc">The original gruvbox base with olive chrome. Warm, muted, made for this shell.</span>
+            <span class="theme-foot">
+              <span class="theme-palette" aria-hidden="true">
+                <span style="background:#282828"></span>
+                <span style="background:#1d2021"></span>
+                <span style="background:#3c3836"></span>
+                <span style="background:#504945"></span>
+                <span style="background:#ebdbb2"></span>
+                <span style="background:#78824b"></span>
+              </span>
+              <span class="theme-hex"><b>bg</b> #282828 / <b>accent</b> #78824b</span>
+            </span>
+          </span>
+        </button>
+
+        <button class="theme-card" type="button" data-theme-set="catppuccin" aria-pressed="false" aria-label="Apply Catppuccin Mocha theme to this page">
+          <span class="theme-shot">
+            <img src="assets/themes/catppuccin.webp" alt="Reckoner desktop in the Catppuccin Mocha theme with the theme switcher panel open over the wanderer wallpaper" width="1600" height="900" loading="lazy" decoding="async">
+          </span>
+          <span class="theme-body">
+            <span class="theme-head">
+              <span class="theme-name">Catppuccin Mocha</span>
+              <span class="theme-id">catppuccin</span>
+            </span>
+            <span class="theme-desc">Soft pastels on deep indigo. Lavender accent, calm edges.</span>
+            <span class="theme-foot">
+              <span class="theme-palette" aria-hidden="true">
+                <span style="background:#1e1e2e"></span>
+                <span style="background:#181825"></span>
+                <span style="background:#313244"></span>
+                <span style="background:#45475a"></span>
+                <span style="background:#cdd6f4"></span>
+                <span style="background:#cba6f7"></span>
+              </span>
+              <span class="theme-hex"><b>bg</b> #1e1e2e / <b>accent</b> #cba6f7</span>
+            </span>
+          </span>
+        </button>
+
+        <button class="theme-card" type="button" data-theme-set="everforest" aria-pressed="false" aria-label="Apply Everforest theme to this page">
+          <span class="theme-shot">
+            <img src="assets/themes/everforest.webp" alt="Reckoner desktop in the Everforest theme with the theme switcher panel open over a foggy forest wallpaper" width="1600" height="900" loading="lazy" decoding="async">
+          </span>
+          <span class="theme-body">
+            <span class="theme-head">
+              <span class="theme-name">Everforest</span>
+              <span class="theme-id">everforest</span>
+            </span>
+            <span class="theme-desc">Forest greens and warm parchment. Low glare, easy on the eyes.</span>
+            <span class="theme-foot">
+              <span class="theme-palette" aria-hidden="true">
+                <span style="background:#2d353b"></span>
+                <span style="background:#232a2e"></span>
+                <span style="background:#3d484d"></span>
+                <span style="background:#475258"></span>
+                <span style="background:#d3c6aa"></span>
+                <span style="background:#a7c080"></span>
+              </span>
+              <span class="theme-hex"><b>bg</b> #2d353b / <b>accent</b> #a7c080</span>
+            </span>
+          </span>
+        </button>
+
+        <button class="theme-card" type="button" data-theme-set="nord" aria-pressed="false" aria-label="Apply Nord theme to this page">
+          <span class="theme-shot">
+            <img src="assets/themes/nord.webp" alt="Reckoner desktop in the Nord theme with the theme switcher panel open over snowy blue mountains" width="1600" height="900" loading="lazy" decoding="async">
+          </span>
+          <span class="theme-body">
+            <span class="theme-head">
+              <span class="theme-name">Nord</span>
+              <span class="theme-id">nord</span>
+            </span>
+            <span class="theme-desc">Arctic blues and cool slate. Frost accent, crisp and quiet.</span>
+            <span class="theme-foot">
+              <span class="theme-palette" aria-hidden="true">
+                <span style="background:#2e3440"></span>
+                <span style="background:#272c36"></span>
+                <span style="background:#3b4252"></span>
+                <span style="background:#434c5e"></span>
+                <span style="background:#d8dee9"></span>
+                <span style="background:#88c0d0"></span>
+              </span>
+              <span class="theme-hex"><b>bg</b> #2e3440 / <b>accent</b> #88c0d0</span>
+            </span>
+          </span>
+        </button>
+
+        <button class="theme-card" type="button" data-theme-set="mono" aria-pressed="false" aria-label="Apply Mono theme to this page">
+          <span class="theme-shot">
+            <img src="assets/themes/mono.webp" alt="Reckoner desktop in the Mono theme with the theme switcher panel open over a dark illustrated wallpaper" width="1600" height="900" loading="lazy" decoding="async">
+          </span>
+          <span class="theme-body">
+            <span class="theme-head">
+              <span class="theme-name">Mono</span>
+              <span class="theme-id">mono</span>
+            </span>
+            <span class="theme-desc">Black, white and shades of grey. No colour, all contrast.</span>
+            <span class="theme-foot">
+              <span class="theme-palette" aria-hidden="true">
+                <span style="background:#171717"></span>
+                <span style="background:#101010"></span>
+                <span style="background:#242424"></span>
+                <span style="background:#3d3d3d"></span>
+                <span style="background:#d6d6d6"></span>
+                <span style="background:#b8b8b8"></span>
+              </span>
+              <span class="theme-hex"><b>bg</b> #171717 / <b>accent</b> #b8b8b8</span>
+            </span>
+          </span>
+        </button>
+      </div>
+
+      <p class="themes-note"><span>Live 1920 × 1080 captures / ThemeSwitcher.qml open</span><span>On the desktop: <kbd>SUPER</kbd> <b>+</b> <kbd>G</kbd></span></p>
+    </div>
+  </section>
+
   <section class="section" id="shell">
     <div class="wrap">
       <div class="section-head" data-reveal>
         <div>
-          <p class="kicker"><span>02</span> / shell</p>
+          <p class="kicker"><span>03</span> / shell</p>
           <h2 class="glitch-text">Small. Readable. Yours.</h2>
         </div>
         <p class="section-lede">Plain files. <br>No launcher daemon.</p>
@@ -226,7 +411,7 @@
         </article>
         <article>
           <h3>Quickshell, one frame</h3>
-          <p>One bar. Twelve panels. Two palettes.</p>
+          <p>One bar. Thirteen panels. Five themes.</p>
         </article>
         <article>
           <h3>Arch, no AUR</h3>
@@ -237,23 +422,101 @@
       <div class="keys-block" data-reveal>
         <div class="keys-head">
           <h3>Keybinds</h3>
-          <p>SUPER + everything</p>
+          <p>Every bind / 53 global + 11 panel keys</p>
         </div>
-        <div class="keys-grid">
-          <div class="key-row"><span class="keys"><kbd>SUPER</kbd><b>+</b><kbd>SPACE</kbd></span><span>launcher</span></div>
-          <div class="key-row"><span class="keys"><kbd>SUPER</kbd><b>+</b><kbd>RETURN</kbd></span><span>kitty</span></div>
-          <div class="key-row"><span class="keys"><kbd>SUPER</kbd><b>+</b><kbd>ESC</kbd></span><span>system menu</span></div>
-          <div class="key-row"><span class="keys"><kbd>SUPER</kbd><b>+</b><kbd>E</kbd></span><span>emoji</span></div>
-          <div class="key-row"><span class="keys"><kbd>SUPER</kbd><b>+</b><kbd>C</kbd></span><span>clipboard</span></div>
+        <div class="keys-section">
+          <div class="keys-section-head"><h4>Panels &amp; apps</h4><span>15</span></div>
+          <div class="keys-grid">
+          <div class="key-row"><span class="keys"><kbd>SUPER</kbd><b>+</b><kbd>SPACE</kbd></span><span>app launcher</span></div>
+          <div class="key-row"><span class="keys"><kbd>SUPER</kbd><b>+</b><kbd>SHIFT</kbd><b>+</b><kbd>SPACE</kbd></span><span>toggle bar background (transparent / opaque)</span></div>
+          <div class="key-row"><span class="keys"><kbd>SUPER</kbd><b>+</b><kbd>RETURN</kbd></span><span>launch kitty</span></div>
+          <div class="key-row"><span class="keys"><kbd>SUPER</kbd><b>+</b><kbd>E</kbd></span><span>emoji picker</span></div>
+          <div class="key-row"><span class="keys"><kbd>SUPER</kbd><b>+</b><kbd>C</kbd></span><span>clipboard history</span></div>
           <div class="key-row"><span class="keys"><kbd>SUPER</kbd><b>+</b><kbd>M</kbd></span><span>calendar</span></div>
-          <div class="key-row"><span class="keys"><kbd>SUPER</kbd><b>+</b><kbd>SHIFT</kbd><b>+</b><kbd>M</kbd></span><span>media</span></div>
-          <div class="key-row"><span class="keys"><kbd>SUPER</kbd><b>+</b><kbd>W</kbd></span><span>wifi</span></div>
+          <div class="key-row"><span class="keys"><kbd>SUPER</kbd><b>+</b><kbd>SHIFT</kbd><b>+</b><kbd>M</kbd></span><span>media panel (MPRIS)</span></div>
+          <div class="key-row"><span class="keys"><kbd>SUPER</kbd><b>+</b><kbd>N</kbd></span><span>notification centre</span></div>
+          <div class="key-row"><span class="keys"><kbd>SUPER</kbd><b>+</b><kbd>W</kbd></span><span>Wi-Fi</span></div>
           <div class="key-row"><span class="keys"><kbd>SUPER</kbd><b>+</b><kbd>A</kbd></span><span>audio</span></div>
-          <div class="key-row"><span class="keys"><kbd>SUPER</kbd><b>+</b><kbd>L</kbd></span><span>focus</span></div>
+          <div class="key-row"><span class="keys"><kbd>SUPER</kbd><b>+</b><kbd>SHIFT</kbd><b>+</b><kbd>W</kbd></span><span>wallpaper switcher</span></div>
+          <div class="key-row"><span class="keys"><kbd>SUPER</kbd><b>+</b><kbd>G</kbd></span><span>theme switcher</span></div>
+          <div class="key-row"><span class="keys"><kbd>SUPER</kbd><b>+</b><kbd>T</kbd></span><span>focus session (flowstate)</span></div>
           <div class="key-row"><span class="keys"><kbd>SUPER</kbd><b>+</b><kbd>R</kbd></span><span>system monitor</span></div>
-          <div class="key-row"><span class="keys"><kbd>PRINT</kbd></span><span>screenshot</span></div>
-          <div class="key-row"><span class="keys"><kbd>SUPER</kbd><b>+</b><kbd>1…5</kbd></span><span>workspace</span></div>
-          <div class="key-row"><span class="keys"><kbd>SUPER</kbd><b>+</b><kbd>S</kbd></span><span>scratchpad</span></div>
+          <div class="key-row"><span class="keys"><kbd>SUPER</kbd><b>+</b><kbd>ESC</kbd></span><span>system / power menu</span></div>
+          </div>
+        </div>
+        <div class="keys-section">
+          <div class="keys-section-head"><h4>Windows</h4><span>06</span></div>
+          <div class="keys-grid">
+          <div class="key-row"><span class="keys"><kbd>SUPER</kbd><b>+</b><kbd>Q</kbd></span><span>close focused window</span></div>
+          <div class="key-row"><span class="keys"><kbd>SUPER</kbd><b>+</b><kbd>SHIFT</kbd><b>+</b><kbd>Q</kbd></span><span>kill focused app (SIGKILL)</span></div>
+          <div class="key-row"><span class="keys"><kbd>SUPER</kbd><b>+</b><kbd>F</kbd></span><span>toggle fullscreen</span></div>
+          <div class="key-row"><span class="keys"><kbd>SUPER</kbd><b>+</b><kbd>V</kbd></span><span>toggle floating</span></div>
+          <div class="key-row"><span class="keys"><kbd>SUPER</kbd><b>+</b><kbd>S</kbd></span><span>toggle scratchpad overlay</span></div>
+          <div class="key-row"><span class="keys"><kbd>SUPER</kbd><b>+</b><kbd>CTRL</kbd><b>+</b><kbd>S</kbd></span><span>send window to scratchpad (stay on workspace)</span></div>
+          </div>
+        </div>
+        <div class="keys-section">
+          <div class="keys-section-head"><h4>Workspaces</h4><span>10</span></div>
+          <div class="keys-grid">
+          <div class="key-row"><span class="keys"><kbd>SUPER</kbd><b>+</b><kbd>1</kbd></span><span>switch to workspace 1</span></div>
+          <div class="key-row"><span class="keys"><kbd>SUPER</kbd><b>+</b><kbd>2</kbd></span><span>switch to workspace 2</span></div>
+          <div class="key-row"><span class="keys"><kbd>SUPER</kbd><b>+</b><kbd>3</kbd></span><span>switch to workspace 3</span></div>
+          <div class="key-row"><span class="keys"><kbd>SUPER</kbd><b>+</b><kbd>4</kbd></span><span>switch to workspace 4</span></div>
+          <div class="key-row"><span class="keys"><kbd>SUPER</kbd><b>+</b><kbd>5</kbd></span><span>switch to workspace 5</span></div>
+          <div class="key-row"><span class="keys"><kbd>SUPER</kbd><b>+</b><kbd>SHIFT</kbd><b>+</b><kbd>1</kbd></span><span>move window to workspace 1</span></div>
+          <div class="key-row"><span class="keys"><kbd>SUPER</kbd><b>+</b><kbd>SHIFT</kbd><b>+</b><kbd>2</kbd></span><span>move window to workspace 2</span></div>
+          <div class="key-row"><span class="keys"><kbd>SUPER</kbd><b>+</b><kbd>SHIFT</kbd><b>+</b><kbd>3</kbd></span><span>move window to workspace 3</span></div>
+          <div class="key-row"><span class="keys"><kbd>SUPER</kbd><b>+</b><kbd>SHIFT</kbd><b>+</b><kbd>4</kbd></span><span>move window to workspace 4</span></div>
+          <div class="key-row"><span class="keys"><kbd>SUPER</kbd><b>+</b><kbd>SHIFT</kbd><b>+</b><kbd>5</kbd></span><span>move window to workspace 5</span></div>
+          </div>
+        </div>
+        <div class="keys-section">
+          <div class="keys-section-head"><h4>Focus &amp; move windows</h4><span>08</span></div>
+          <div class="keys-grid">
+          <div class="key-row"><span class="keys"><kbd>SUPER</kbd><b>+</b><kbd>H</kbd></span><span>focus left</span></div>
+          <div class="key-row"><span class="keys"><kbd>SUPER</kbd><b>+</b><kbd>J</kbd></span><span>focus down</span></div>
+          <div class="key-row"><span class="keys"><kbd>SUPER</kbd><b>+</b><kbd>K</kbd></span><span>focus up</span></div>
+          <div class="key-row"><span class="keys"><kbd>SUPER</kbd><b>+</b><kbd>L</kbd></span><span>focus right</span></div>
+          <div class="key-row"><span class="keys"><kbd>SUPER</kbd><b>+</b><kbd>SHIFT</kbd><b>+</b><kbd>H</kbd></span><span>move window left + raise</span></div>
+          <div class="key-row"><span class="keys"><kbd>SUPER</kbd><b>+</b><kbd>SHIFT</kbd><b>+</b><kbd>J</kbd></span><span>move window down + raise</span></div>
+          <div class="key-row"><span class="keys"><kbd>SUPER</kbd><b>+</b><kbd>SHIFT</kbd><b>+</b><kbd>K</kbd></span><span>move window up + raise</span></div>
+          <div class="key-row"><span class="keys"><kbd>SUPER</kbd><b>+</b><kbd>SHIFT</kbd><b>+</b><kbd>L</kbd></span><span>move window right + raise</span></div>
+          </div>
+        </div>
+        <div class="keys-section">
+          <div class="keys-section-head"><h4>Pointer, media &amp; hardware</h4><span>14</span></div>
+          <div class="keys-grid">
+          <div class="key-row"><span class="keys"><kbd>SUPER</kbd><b>+</b><kbd>LEFT DRAG</kbd></span><span>drag window with SUPER held</span></div>
+          <div class="key-row"><span class="keys"><kbd>SUPER</kbd><b>+</b><kbd>RIGHT DRAG</kbd></span><span>resize window with SUPER held</span></div>
+          <div class="key-row"><span class="keys"><kbd>PLAY/PAUSE</kbd></span><span>play or pause media</span></div>
+          <div class="key-row"><span class="keys"><kbd>NEXT</kbd></span><span>next track</span></div>
+          <div class="key-row"><span class="keys"><kbd>PREV</kbd></span><span>previous track</span></div>
+          <div class="key-row"><span class="keys"><kbd>VOL +</kbd></span><span>volume +5%</span></div>
+          <div class="key-row"><span class="keys"><kbd>VOL −</kbd></span><span>volume −5%</span></div>
+          <div class="key-row"><span class="keys"><kbd>MUTE</kbd></span><span>mute / unmute</span></div>
+          <div class="key-row"><span class="keys"><kbd>BRIGHT +</kbd></span><span>brightness +5%</span></div>
+          <div class="key-row"><span class="keys"><kbd>BRIGHT −</kbd></span><span>brightness −5%</span></div>
+          <div class="key-row"><span class="keys"><kbd>PRINT</kbd></span><span>region screenshot tool</span></div>
+          <div class="key-row"><span class="keys"><kbd>SUPER</kbd><b>+</b><kbd>.</kbd></span><span>dismiss all notifications</span></div>
+          <div class="key-row"><span class="keys"><kbd>SUPER</kbd><b>+</b><kbd>SHIFT</kbd><b>+</b><kbd>T</kbd></span><span>toggle kitty opacity for all windows</span></div>
+          <div class="key-row"><span class="keys"><kbd>CAPS LOCK</kbd></span><span>toggle caps lock (syncs bar indicator)</span></div>
+          </div>
+        </div>
+        <div class="keys-section">
+          <div class="keys-section-head"><h4>Panel keys (inside an open panel)</h4><span>11</span></div>
+          <div class="keys-grid">
+          <div class="key-row"><span class="keys"><kbd>ESC</kbd></span><span>close active panel (wallpaper grid: back to themes)</span></div>
+          <div class="key-row"><span class="keys"><kbd>↑ ↓</kbd></span><span>move selection in lists and grids</span></div>
+          <div class="key-row"><span class="keys"><kbd>← →</kbd></span><span>move emoji / switch calendar month / move wallpaper grid</span></div>
+          <div class="key-row"><span class="keys"><kbd>HOME END</kbd></span><span>jump to first / last item (theme and wallpaper switchers)</span></div>
+          <div class="key-row"><span class="keys"><kbd>ENTER</kbd></span><span>open app / copy emoji / apply theme or wallpaper / run system action / start-stop focus</span></div>
+          <div class="key-row"><span class="keys"><kbd>SPACE</kbd></span><span>pause or resume the focus timer (flowstate)</span></div>
+          <div class="key-row"><span class="keys"><kbd>CTRL</kbd><b>+</b><kbd>F</kbd></span><span>pin or unpin favourite (launcher, emoji) / star wallpaper</span></div>
+          <div class="key-row"><span class="keys"><kbd>CTRL</kbd><b>+</b><kbd>SHIFT</kbd><b>+</b><kbd>↑ ↓</kbd></span><span>reorder favourites (launcher, emoji)</span></div>
+          <div class="key-row"><span class="keys"><kbd>CTRL</kbd><b>+</b><kbd>D</kbd></span><span>delete selected wallpaper</span></div>
+          <div class="key-row"><span class="keys"><kbd>BACKSPACE</kbd></span><span>back to the theme list (wallpaper switcher)</span></div>
+          <div class="key-row"><span class="keys"><kbd>ENTER / ESC</kbd></span><span>submit / cancel a Wi-Fi password prompt</span></div>
+          </div>
         </div>
       </div>
     </div>
@@ -263,7 +526,7 @@
     <div class="wrap">
       <div class="section-head compact" data-reveal>
         <div>
-          <p class="kicker"><span>03</span> / btop</p>
+          <p class="kicker"><span>04</span> / btop</p>
           <h2 class="glitch-text">Maximum larp.</h2>
         </div>
         <p class="section-lede">btop++ / full desktop</p>
@@ -279,7 +542,7 @@
             <img src="assets/screens/btop.webp" alt="btop++ open across the Reckoner desktop, with the shell bar visible at the top" width="1600" height="900" loading="lazy" decoding="async">
           </a>
         </div>
-        <figcaption><span><b>03</b> / btop++</span><span>Actual session&nbsp;↗</span></figcaption>
+        <figcaption><span><b>04</b> / btop++</span><span>Actual session&nbsp;↗</span></figcaption>
       </figure>
     </div>
   </section>
@@ -288,7 +551,7 @@
     <div class="wrap">
       <div class="section-head" data-reveal>
         <div>
-          <p class="kicker"><span>04</span> / install</p>
+          <p class="kicker"><span>05</span> / install</p>
           <h2 class="glitch-text">Take it for a spin.</h2>
         </div>
         <p class="section-lede">Arch Linux. <br>Official repos only.</p>
@@ -319,6 +582,15 @@
           <a class="contribute" href="https://github.com/Narla7/Reckoner-Shell/issues" target="_blank" rel="noreferrer">Get involved&nbsp;↗</a>
         </aside>
       </div>
+
+      <a class="github-banner" href="https://github.com/Narla7/Reckoner-Shell" target="_blank" rel="noreferrer" data-reveal>
+        <span class="github-banner-mark" aria-hidden="true"><svg><use href="#i-github"/></svg></span>
+        <span class="github-banner-copy">
+          <span class="github-banner-kicker">Source / issues / releases</span>
+          <strong>Narla7 / Reckoner-Shell</strong>
+        </span>
+        <span class="github-banner-action">Open on GitHub&nbsp;↗</span>
+      </a>
     </div>
   </section>
 
@@ -330,7 +602,7 @@
       <a class="brand" href="#top"><svg class="brand-mark" aria-hidden="true"><use href="#i-arch"/></svg><span class="brand-name">reckoner</span><span class="badge">v1.0.0</span></a>
     </div>
     <nav class="footer-links" aria-label="Footer">
-      <a href="https://github.com/Narla7/Reckoner-Shell" target="_blank" rel="noreferrer">GitHub&nbsp;↗</a>
+      <a class="footer-github" href="https://github.com/Narla7/Reckoner-Shell" target="_blank" rel="noreferrer">GitHub&nbsp;↗</a>
       <a href="https://github.com/Narla7/Reckoner-Shell/blob/main/LICENSE" target="_blank" rel="noreferrer">MIT&nbsp;↗</a>
       <a href="#top">Top&nbsp;↑</a>
     </nav>

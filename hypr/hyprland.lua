@@ -156,7 +156,7 @@ hl.window_rule({ match = { class = "^(kitty)$" }, rounding = 0, border_size = 2,
 hl.bind(mod .. "SPACE", hl.dsp.exec_cmd("qs ipc call bar launcher"))
 -- top bar: toggle between transparent (wallpaper visible) and opaque
 hl.bind(mod .. "SHIFT + SPACE", hl.dsp.exec_cmd("qs ipc call bar togglebar"))
-hl.bind(mod .. "RETURN", hl.dsp.exec_cmd("kitty"))
+hl.bind(mod .. "RETURN", hl.dsp.exec_cmd('bash "' .. configHome .. '/hypr/kitty-opacity.sh" launch'))
 hl.bind(mod .. "E", hl.dsp.exec_cmd("qs ipc call bar emoji"))
 hl.bind(mod .. "C", hl.dsp.exec_cmd("qs ipc call bar clipboard"))
 -- calendar sidebar
@@ -240,6 +240,9 @@ hl.bind("XF86AudioMute", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ to
 hl.bind("Caps_Lock", function()
 	hl.exec_cmd("qs ipc call bar caps")
 end, { non_consuming = true })
+
+-- kitty opacity: every kitty window opaque <-> transparent
+hl.bind(mod .. "SHIFT + T", hl.dsp.exec_cmd('bash "' .. configHome .. '/hypr/kitty-opacity.sh"'))
 
 -- screenshot / brightness
 hl.bind("PRINT", hl.dsp.exec_cmd('bash "' .. configHome .. '/hypr/toggle-screenshot.sh"'))

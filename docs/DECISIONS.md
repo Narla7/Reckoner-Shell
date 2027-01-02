@@ -456,3 +456,30 @@ Status: implemented
 the Hyprland active border (fallback `ACCENT`/`ACCENT_DIM`). `nord.sh` sets
 them to nord9 `#81a1c1` and nord10 `#5e81ac` instead of the lighter nord8
 `#88c0d0`, leaving the shell/GTK/Zen accent unchanged.
+
+## D29 — Website mirrors the five desktop themes with a live switcher
+
+Date: 2027-01-01
+Status: implemented
+
+`website/` uses palette tokens for Reckoner Default, Catppuccin Mocha,
+Everforest, Nord and Mono under `:root[data-theme]`, mapped from
+`hypr/themes/*.sh` (bg = ROW, background = BG, ink = FG, accent = ACCENT;
+gruvbox keeps the brighter ANSI green `#a9b665` for site text contrast, and
+muted/dim are slightly brightened in Everforest/Nord/Mono to keep 4.5:1 on the
+darker surfaces; the desktop palette files are unchanged). The theme switcher bar (swatches with names) and the five theme cards live in
+the Themes section after the panel gallery; they apply a theme by setting
+`data-theme` on `<html>`, updating the hero screenshot/caption, matrix colors
+and `<meta name=theme-color>`, saving `reckoner-site-theme` in `localStorage`
+(restored in an inline head script before CSS), and announcing via
+`aria-pressed` plus a status line. GitHub is emphasized with a filled header
+CTA, the primary hero button, a footer accent link, and an install-section
+banner. No build step or dependency was added.
+
+Five 1600x900 WebP captures in `website/assets/themes/` show the actual desktop
+per theme with `ThemeSwitcher.qml` open and a theme wallpaper; the bar's media
+title was painted out. The capture used a temporary empty workspace and theme
+switches via `theme.sh --no-reload`, then restored the user's state exactly
+(backed-up `~/.local/state/{reckoner,narla-shell}` and verified by `diff -r`). The gallery gains a
+13th Theme switcher tab (reusing the gruvbox capture) and the OG card was
+regenerated.

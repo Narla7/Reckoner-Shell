@@ -19,6 +19,15 @@ A complete desktop shell built with Quickshell, made for Hyprland.
 | **System monitor** — CPU, RAM, disk, temperature<br>![System monitor panel](https://reckonershell.pages.dev/assets/screens/system-monitor.webp) | **Power menu** — logout, reboot, suspend, power off<br>![System menu panel](https://reckonershell.pages.dev/assets/screens/power-menu.webp) |
 | **Wallpaper** — thumbnails, `Enter` applies<br>![Wallpaper switcher panel](https://reckonershell.pages.dev/assets/screens/wallpaper.webp) | **btop++** — full desktop<br>![btop++ across the Reckoner desktop](https://reckonershell.pages.dev/assets/screens/btop.webp) |
 
+### Themes
+
+![Reckoner desktop in the Reckoner Default theme with the theme switcher open over the rockman wallpaper](https://reckonershell.pages.dev/assets/themes/gruvbox.webp)
+
+| | |
+|---|---|
+| **Catppuccin Mocha** — soft pastels on deep indigo<br>![Reckoner desktop in the Catppuccin Mocha theme](https://reckonershell.pages.dev/assets/themes/catppuccin.webp) | **Everforest** — forest greens and warm parchment<br>![Reckoner desktop in the Everforest theme](https://reckonershell.pages.dev/assets/themes/everforest.webp) |
+| **Nord** — arctic blues and cool slate<br>![Reckoner desktop in the Nord theme](https://reckonershell.pages.dev/assets/themes/nord.webp) | **Mono** — black, white and shades of grey<br>![Reckoner desktop in the Mono theme](https://reckonershell.pages.dev/assets/themes/mono.webp) |
+
 ## Included
 
 - **Hyprland** — Lua config, Dwindle tiling, keybinds, window rules, media keys
